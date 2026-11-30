@@ -42,7 +42,9 @@ Same setup as the TCN on the `HangyoCho/yolo-bytetrack` branch: trained on learn
 - **Kick timing:** Mamba with the offset head is on par with the TCN.
 - **Offside:** it is clearly worse, because its detected kick frames are less precise at ±0–1 frames and offside decisions are sensitive to that.
 - **Ensembles:** the seed ensembles average probabilities without the offsets, which hurts Mamba further.
-- **Recommendation:** keep the TCN for the full pipeline. Logs are in `results/learned_tracks/`.
+- **But the val sample is small:** it has only 16 labelled offside players, so these val differences are not reliable on their own.
+- **Cross-validation (5 folds, ground-truth tracks, predicted kicks, all 82 offside players of train+val):** BiMamba + offset reaches offside F1 0.747 against 0.711 for the TCN, +0.036 [95% −0.030, +0.110]. The TCN with an offset head reaches 0.760.
+- **Conclusion:** BiMamba is neither better nor worse than the TCN; the offset head is what helps. Logs are in `results/learned_tracks/`.
 
 ## Inside the networks: latent space and Mamba's selection step
 
@@ -63,7 +65,7 @@ Mamba's input-dependent step size Δ_t = softplus(dt_proj(x_t)) decides how much
 ### Does Mamba have an edge here?
 
 Not that we could measure:
-- **Accuracy:** it is within the error of the TCN on ground-truth tracks and worse for offside on learned tracks.
+- **Accuracy:** it is within the error of the TCN, both for kick detection and, under cross-validation, for offside.
 - **Interpretability:** its selection step does not single out kicks.
 - **Where it could still matter:** its general strengths are compute linear in sequence length and streaming inference with a fixed-size state. These would count for full 90-minute matches or real-time use, not for 30 s clips.
 
