@@ -8,6 +8,12 @@ This branch adds a **bidirectional Mamba** temporal head to `HangyoCho/gt-tracks
   - The per-step log decay is clamped at −20 (exp(−20) ≈ 2e-9, effectively a state reset). Without the clamp, float32 overflowed and F1 dropped to 0.
   - The largest difference from a sequential scan is 5.7e-6.
 
+![demo](docs/demo.gif)
+
+*BiMamba kick detector on ground-truth tracks, val clip 1320–1350 (first 6 s):*
+- *This clip is in the held-out block of cross-validation fold 4, so the model never trained on it.*
+- *It found all 5 kicks of the 20 s segment within ±2 frames of the labels.*
+
 ## Results: 5-fold blocked cross-validation in time (51 train+val clips)
 
 | Model | F1@±1 | F1@±2 | F1@±5 |
@@ -22,6 +28,21 @@ This branch adds a **bidirectional Mamba** temporal head to `HangyoCho/gt-tracks
 - **Per fold:** BiMamba F1@±2 is 0.824, 0.927, 0.802, 0.803 and 0.837.
 - **Against the TCN:** within the error of the TCN, slightly higher at ±1 and ±5.
 - **Interpretation:** on 30 s clips (900 frames), the dilated TCN's 127-frame receptive field is already enough, so Mamba's advantage on long sequences does not show here.
+
+## On learned tracks (YOLO11s + ByteTrack), val
+
+Same setup as the TCN on the `HangyoCho/yolo-bytetrack` branch: trained on learned tracks, 3 seeds, scored with the pitch-coordinate offside rule.
+
+| Kick detector | Kick F1@±2 (seed mean) | ④ Offside player F1 (seed mean) | ④ Seed ensemble |
+|---|---|---|---|
+| TCN | 0.842 ± 0.011 | 0.810 | **0.882** |
+| BiMamba | 0.815 ± 0.006 | 0.674 | 0.600 |
+| BiMamba + offset head | **0.849 ± 0.009** | 0.711 | 0.533 |
+
+- **Kick timing:** Mamba with the offset head is on par with the TCN.
+- **Offside:** it is clearly worse, because its detected kick frames are less precise at ±0–1 frames and offside decisions are sensitive to that.
+- **Ensembles:** the seed ensembles average probabilities without the offsets, which hurts Mamba further.
+- **Recommendation:** keep the TCN for the full pipeline. Logs are in `results/learned_tracks/`.
 
 ## Running
 

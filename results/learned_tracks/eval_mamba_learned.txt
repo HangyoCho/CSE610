@@ -1,0 +1,27 @@
+[val] player detection (every 10th frame): recall 0.972, precision 0.980; team accuracy of matched players 0.998
+[val] ball within 20 px: 0.885 of GT-ball frames; median error 1.1 px
+cell3 [val] GT kicks + learned tracks (pitch) player P=0.882 R=0.938 F1=0.909 | event P=0.923 R=1.000 F1=0.960  ({'tp': 15, 'fp': 2, 'fn': 1, 'etp': 12, 'efp': 1, 'efn': 0, 'etn': 55})
+kick detection on learned tracks [val] ckpt_tcn_r2_learned/model_seed0.pt: F1@2 0.836 (P 0.848 R 0.824), F1@5 0.896
+cell4 [val] ckpt_tcn_r2_learned/model_seed0.pt player P=0.833 R=0.938 F1=0.882 | event P=0.786 R=0.917 F1=0.846  ({'tp': 15, 'fp': 3, 'fn': 1, 'etp': 11, 'efp': 3, 'efn': 1, 'etn': 63})
+kick detection on learned tracks [val] ckpt_tcn_r2_learned/model_seed1.pt: F1@2 0.832 (P 0.826 R 0.838), F1@5 0.891
+cell4 [val] ckpt_tcn_r2_learned/model_seed1.pt player P=0.647 R=0.688 F1=0.667 | event P=0.643 R=0.750 F1=0.692  ({'tp': 11, 'fp': 6, 'fn': 5, 'etp': 9, 'efp': 5, 'efn': 3, 'etn': 63})
+kick detection on learned tracks [val] ckpt_tcn_r2_learned/model_seed2.pt: F1@2 0.857 (P 0.877 R 0.838), F1@5 0.902
+cell4 [val] ckpt_tcn_r2_learned/model_seed2.pt player P=0.833 R=0.938 F1=0.882 | event P=0.786 R=0.917 F1=0.846  ({'tp': 15, 'fp': 3, 'fn': 1, 'etp': 11, 'efp': 3, 'efn': 1, 'etn': 61})
+kick detection on learned tracks [val] ckpt_tcn_r2_learned/ensemble: F1@2 0.864 (P 0.891 R 0.838), F1@5 0.894
+cell4 [val] ckpt_tcn_r2_learned/ensemble     player P=0.833 R=0.938 F1=0.882 | event P=0.786 R=0.917 F1=0.846  ({'tp': 15, 'fp': 3, 'fn': 1, 'etp': 11, 'efp': 3, 'efn': 1, 'etn': 60})
+kick detection on learned tracks [val] ckpt_mamba_r2_learned/model_seed0.pt: F1@2 0.809 (P 0.809 R 0.809), F1@5 0.853
+cell4 [val] ckpt_mamba_r2_learned/model_seed0.pt player P=0.579 R=0.688 F1=0.629 | event P=0.600 R=0.750 F1=0.667  ({'tp': 11, 'fp': 8, 'fn': 5, 'etp': 9, 'efp': 6, 'efn': 3, 'etn': 63})
+kick detection on learned tracks [val] ckpt_mamba_r2_learned/model_seed1.pt: F1@2 0.815 (P 0.821 R 0.809), F1@5 0.815
+cell4 [val] ckpt_mamba_r2_learned/model_seed1.pt player P=0.706 R=0.750 F1=0.727 | event P=0.615 R=0.667 F1=0.640  ({'tp': 12, 'fp': 5, 'fn': 4, 'etp': 8, 'efp': 5, 'efn': 4, 'etn': 63})
+kick detection on learned tracks [val] ckpt_mamba_r2_learned/model_seed2.pt: F1@2 0.823 (P 0.795 R 0.853), F1@5 0.851
+cell4 [val] ckpt_mamba_r2_learned/model_seed2.pt player P=0.600 R=0.750 F1=0.667 | event P=0.643 R=0.750 F1=0.692  ({'tp': 12, 'fp': 8, 'fn': 4, 'etp': 9, 'efp': 5, 'efn': 3, 'etn': 66})
+kick detection on learned tracks [val] ckpt_mamba_r2_learned/ensemble: F1@2 0.822 (P 0.869 R 0.779), F1@5 0.837
+cell4 [val] ckpt_mamba_r2_learned/ensemble   player P=0.643 R=0.562 F1=0.600 | event P=0.636 R=0.583 F1=0.609  ({'tp': 9, 'fp': 5, 'fn': 7, 'etp': 7, 'efp': 4, 'efn': 5, 'etn': 60})
+kick detection on learned tracks [val] ckpt_mamba_off_r2_learned/model_seed0.pt: F1@2 0.853 (P 0.813 R 0.897), F1@5 0.881
+cell4 [val] ckpt_mamba_off_r2_learned/model_seed0.pt player P=0.600 R=0.750 F1=0.667 | event P=0.688 R=0.917 F1=0.786  ({'tp': 12, 'fp': 8, 'fn': 4, 'etp': 11, 'efp': 5, 'efn': 1, 'etn': 65})
+kick detection on learned tracks [val] ckpt_mamba_off_r2_learned/model_seed1.pt: F1@2 0.836 (P 0.782 R 0.897), F1@5 0.836
+cell4 [val] ckpt_mamba_off_r2_learned/model_seed1.pt player P=0.583 R=0.875 F1=0.700 | event P=0.632 R=1.000 F1=0.774  ({'tp': 14, 'fp': 10, 'fn': 2, 'etp': 12, 'efp': 7, 'efn': 0, 'etn': 66})
+kick detection on learned tracks [val] ckpt_mamba_off_r2_learned/model_seed2.pt: F1@2 0.857 (P 0.833 R 0.882), F1@5 0.886
+cell4 [val] ckpt_mamba_off_r2_learned/model_seed2.pt player P=0.722 R=0.812 F1=0.765 | event P=0.714 R=0.833 F1=0.769  ({'tp': 13, 'fp': 5, 'fn': 3, 'etp': 10, 'efp': 4, 'efn': 2, 'etn': 64})
+kick detection on learned tracks [val] ckpt_mamba_off_r2_learned/ensemble: F1@2 0.833 (P 0.859 R 0.809), F1@5 0.864
+cell4 [val] ckpt_mamba_off_r2_learned/ensemble player P=0.571 R=0.500 F1=0.533 | event P=0.636 R=0.583 F1=0.609  ({'tp': 8, 'fp': 6, 'fn': 8, 'etp': 7, 'efp': 4, 'efn': 5, 'etn': 61})
