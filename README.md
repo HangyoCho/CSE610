@@ -45,6 +45,12 @@ The version that also runs a detector and tracker (YOLO + ByteTrack) lives on th
 
 **Demo video:** [`docs/kick-demo-1320.mp4`](docs/kick-demo-1320.mp4). It shows val clip 1320–1350 with ground-truth tracks, the ball-noise TCN and the pitch-coordinate offside line.
 
+## Inside the kick detector
+
+Hidden states of the TCN (last block, 64-d) on all 8,100 val frames, reduced to 2-D with PCA and coloured by the distance to the nearest labelled kick. The first principal component alone separates kick frames (±2) from frames more than 10 frames away with AUC 0.994. Frames just before and just after a kick form two arms on either side of the kick cluster.
+
+![latent space](docs/latent.png)
+
 ## Setup
 
 ```bash
@@ -79,6 +85,7 @@ mkdir -p runs && cp results/pitch_keyframes.json runs/        # or: python -m of
 python -m offside.rule_offside --pitch                        # pixel vs pitch-coordinate rule (train+val)
 python -m offside.rule_offside --kicks runs/ckpt_tcn_r2_noisy --split val --seeds 0 1 2 --pitch_rule
 python -m offside.make_video 1320_1350 60 660 demo.mp4 --run runs/ckpt_tcn_r2_noisy
+python -m offside.latent_viz figs_latent --gt --tcn runs/ckpt_tcn_r2_noisy/model_seed0.pt   # hidden-state PCA
 ```
 
 The test split is evaluated only when a script is given `--test`.
@@ -96,4 +103,5 @@ The test split is evaluated only when a script is given `--test`.
 | `offside/pitch.py`, `offside/pitch_figs.py` | Homography from the painted lines, per-frame interpolation, figures |
 | `offside/rule_offside.py` | Geometric rule (pixel and pitch coordinates), the ground-truth-track cells of the 2×2 table, kick-timing sensitivity |
 | `offside/figures.py`, `offside/make_video.py` | Figures and demo video |
+| `offside/latent_viz.py` | Hidden-state PCA of a kick detector (forward hooks), kick-vs-far AUC |
 | `results/` | Cross-validation tables, per-run summaries, homography keyframes, rule comparison log |
