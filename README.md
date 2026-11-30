@@ -82,6 +82,7 @@ python -m offside.tcn --r 2 --ball_jitter 6 --drop_ball 0.5 --seeds 0 1 2 \
     --tracks runs/tracks_train3 runs/tracks_val3 --tracks_mode learned --name ckpt_tcn_r2_learned
 python -m offside.eval_learned runs/tracks_val3 val --pitch --kick_runs runs/ckpt_tcn_r2_learned
 python -m offside.make_video 1320_1350 60 660 auto.mp4 --run runs/ckpt_tcn_r2_learned --tracks runs/tracks_val3
+python -m offside.latent_viz figs_latent --tracks runs/tracks_val3 --tcn runs/ckpt_tcn_r2_learned/model_seed0.pt   # hidden-state PCA
 ```
 
 With the 2-class detector, first build the reference shirt colours from the train ground truth, then pass them to the evaluation:
