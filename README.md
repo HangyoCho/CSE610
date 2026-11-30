@@ -44,6 +44,29 @@ Same setup as the TCN on the `HangyoCho/yolo-bytetrack` branch: trained on learn
 - **Ensembles:** the seed ensembles average probabilities without the offsets, which hurts Mamba further.
 - **Recommendation:** keep the TCN for the full pipeline. Logs are in `results/learned_tracks/`.
 
+## Inside the networks: latent space and Mamba's selection step
+
+Hidden states of the two kick detectors trained on learned tracks were taken with forward hooks on all 8,100 val frames, reduced to 2-D with PCA, and coloured by the distance to the nearest labelled kick.
+
+![latent space](docs/latent.png)
+
+- **TCN:** its first principal component *is* "kick-ness". It separates kick frames (±2) from frames more than 10 frames away with AUC 0.994. Frames just before and after a kick trace an arc into the kick cluster.
+- **BiMamba:** it spreads the same information over more directions (PC1 AUC 0.832).
+
+Mamba's input-dependent step size Δ_t = softplus(dt_proj(x_t)) decides how much the current frame overwrites the state. If Mamba had learned kicks as events, Δ should spike at them:
+
+![Mamba delta](docs/mamba-delta.png)
+
+- **It does not.** The channel-mean Δ moves by only ±4% at kicks, and the four blocks disagree (AUC 0.40, 0.53, 0.66, 0.17; see `results/learned_tracks/latent_stats.json`).
+- **The one consistent effect is small:** one backward block slightly *lowers* Δ near kicks, i.e. it holds its state there.
+
+### Does Mamba have an edge here?
+
+Not that we could measure:
+- **Accuracy:** it is within the error of the TCN on ground-truth tracks and worse for offside on learned tracks.
+- **Interpretability:** its selection step does not single out kicks.
+- **Where it could still matter:** its general strengths are compute linear in sequence length and streaming inference with a fixed-size state. These would count for full 90-minute matches or real-time use, not for 30 s clips.
+
 ## Running
 
 ```bash

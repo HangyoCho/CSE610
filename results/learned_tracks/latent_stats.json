@@ -1,0 +1,28 @@
+{
+ "tcn": {
+  "frames": 8100,
+  "hidden": 64,
+  "pca_var": [
+   0.553,
+   0.129
+  ],
+  "auc_pc1_kick_vs_far": 0.994
+ },
+ "mamba": {
+  "frames": 8100,
+  "hidden": 128,
+  "pca_var": [
+   0.512,
+   0.191
+  ],
+  "auc_pc1_kick_vs_far": 0.832,
+  "auc_delta_fw1": 0.395,
+  "delta_ratio_fw1": 0.996,
+  "auc_delta_fw2": 0.53,
+  "delta_ratio_fw2": 1.003,
+  "auc_delta_bw1": 0.663,
+  "delta_ratio_bw1": 1.01,
+  "auc_delta_bw2": 0.171,
+  "delta_ratio_bw2": 0.959
+ }
+}
