@@ -170,11 +170,38 @@ def fold_roles(clips, k, n_folds=5):
 
 
 # ---------------------------------------------------------------- training
+def learned_arrays(clips, dirs):
+    """{clip: (ball, seen, players, teams, fill=False)} from offside.track_pipeline outputs (same as eval_learned)."""
+    from .eval_learned import load_pred, pred_ball
+    out = {}
+    for c in clips:
+        for d in dirs:
+            f = os.path.join(d, c.name + ".npz")
+            if os.path.exists(f):
+                pb, pents, bconf = load_pred(f)
+                T = min(len(pb), 900)
+                pball, pseen = pred_ball(pb, bconf)
+                ctr = pb[:T, :-1, :2] + pb[:T, :-1, 2:] / 2
+                out[c.name] = (pball[:T], pseen[:T], ctr, np.array([int(e[0]) for e in pents[:-1]]), False)
+                break
+    return out
+
+
 def run(args, seed, clips, dev, roles):
     torch.manual_seed(seed); rng = np.random.default_rng(seed)
     clips = [c for c in clips if c.name in roles]
     raw = {c.name: (*clip_arrays(c), True) for c in clips}       # (ball, seen, players, teams, fill)
     kicks = {c.name: c.kicks for c in clips}
+    if args.tracks:                                               # learned tracks replace (or join) the GT tracks
+        lt = learned_arrays(clips, args.tracks)
+        if args.tracks_mode == "both":
+            for n in list(raw):
+                if n in lt and roles[n] == "train":
+                    raw[n + "#gt"] = raw[n]; kicks[n + "#gt"] = kicks[n]; roles = {**roles, n + "#gt": "train"}
+        miss = [n for n in raw if "#" not in n and n not in lt]
+        if miss:
+            raise SystemExit(f"no learned tracks for {len(miss)} clips, e.g. {miss[:3]}")
+        raw.update({n: a for n, a in lt.items() if n in raw})
     cols = slice(0, 11) if args.feat == "ball" else slice(None)
     ff = lambda b, s, p, t, fill: frame_features(b, s, p, t, fill=fill)[:, cols]
     feats = {n: ff(*a) for n, a in raw.items()}
@@ -256,6 +283,8 @@ def main():
     ap.add_argument("--name", default=None)
     ap.add_argument("--test", action="store_true", help="also report test (do this once, at the end)")
     ap.add_argument("--cpu", action="store_true")
+    ap.add_argument("--tracks", nargs="*", default=None, help="dirs of learned tracks (offside.track_pipeline) to train/evaluate on")
+    ap.add_argument("--tracks_mode", default="learned", choices=("learned", "both"), help="both: train clips also keep their GT-track copy")
     args = ap.parse_args()
     if args.cpu:
         dev = torch.device("cpu")
@@ -274,6 +303,8 @@ def main():
     else:
         roles = {c.name: c.split for c in clips}
         report_splits = ("train", "val", "test") if args.test else ("train", "val")
+    if args.tracks and not args.test:                             # no learned tracks are made for the sealed test clips
+        roles = {n: s for n, s in roles.items() if s != "test"}
     gts = {s: {c.name: c.kicks for c in clips if roles.get(c.name) == s} for s in ("train", "val", "test", "foldtest")}
     summary = []
     for seed in args.seeds:

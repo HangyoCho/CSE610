@@ -1,93 +1,93 @@
-# CSE610 · Kick detection and offside from ground-truth tracks (`HangyoCho/gt-tracks`)
+# CSE610 · Kicks and offside from video only (`HangyoCho/yolo-bytetrack`)
 
-Using the **ground-truth tracks** of TeamTrack soccer_top (top-down drone video, 4K, 29.97 fps, 60 clips × 30 s) and our own team labels:
+This branch does the same job as `HangyoCho/gt-tracks`, but with **tracks built from the video** instead of the ground-truth tracks.
 
-- **Module A** finds the kick (pass or shot) frames from the ball and player trajectories. It covers a rule baseline and temporal models (TCN, BiGRU, Transformer).
-- **Module B** finds, at each kick frame, the attacking players beyond the second-last defender. The decision is made in **pitch coordinates**, through an image→pitch homography estimated every frame from the painted lines, so the offside line is parallel to the goal line.
+```
+4K frame -> six native-resolution 1280x1280 tiles -> YOLO11s (team0 / team1 / ball, 3 classes) -> merge with NMS
+        -> ByteTrack (tracklet team = majority vote of per-frame classes) -> homography from the painted lines (pitch coordinates)
+        -> TCN kick detector (trained on learned tracks, 3-seed ensemble) -> pitch-coordinate geometric rule at each kick frame
+```
 
-The version that also runs a detector and tracker (YOLO + ByteTrack) lives on the `HangyoCho/yolo-bytetrack` branch. The 9 test clips stay sealed until the team fixes the final setup, so every number below is train/val.
+**What is shared and what is added:**
+- The ground-truth-track side (cells ① and ②), the kick detector and the rule are the same code as on the gt-tracks branch.
+- This branch adds detection, tracking and the learned-track evaluation (cells ③ and ④).
 
-![offside example](docs/offside-example.jpg)
+**Evaluation set:** every number below is on the 9 val clips, which the detector never saw in training. The test clips stay sealed.
 
-## Results
+**Demo video:** [`docs/auto-demo-1320.mp4`](docs/auto-demo-1320.mp4). It shows the full pipeline with no ground truth used anywhere; the green ticks (human labels) are drawn for comparison only.
 
-**Kick detection: 5-fold blocked cross-validation in time** (51 train+val clips, mean ± std)
+## Results (val)
 
-| Model | F1@±1 | F1@±2 | F1@±5 |
-|---|---|---|---|
-| Rule K1 (tuned on train in every fold) | 0.576 | 0.693 ± 0.039 | 0.767 |
-| TCN | 0.736 | **0.851 ± 0.043** | 0.894 |
-| TCN + offset head | 0.756 | 0.843 ± 0.058 | 0.887 |
-| BiGRU + offset head | 0.736 | 0.823 ± 0.044 | 0.874 |
-| Transformer + offset head | 0.449 | 0.544 ± 0.054 | 0.597 |
+**Quality of the learned tracks** (every 10th frame, 30 px centre matching)
 
-- **Ball-position noise:** with 4 px of jitter, F1@±2 is 0.145 for the rule, 0.661 for the TCN and 0.831 for a TCN trained with ball noise (`results/robust_eval.json`).
-- **Why these kick numbers are an upper bound:** 74% of the ground-truth ball positions are linear interpolations between keyframes, and 95% of the kicks fall within ±2 frames of a bend in that trajectory.
-
-**Offside decision at the labelled kick frames** (player-level F1 against the human labels)
-
-| | Vertical pixel line | Pitch-coordinate line |
+| | 2-class YOLO + reference shirt colour | 3-class YOLO |
 |---|---|---|
-| train (42 clips) | 0.887 | 0.901 |
-| val (9 clips) | 0.914 | **0.941** |
-| train+val | 0.893 | 0.909 |
+| Detection mAP50 / mAP50-95 | 0.779 / 0.311 | 0.772 / 0.293 |
+| Player recall / precision | 0.949 / 0.976 | 0.972 / 0.980 |
+| Team accuracy | 0.901 (fails on goalkeepers) | **0.998** |
+| Ball within 20 px of ground truth | 69% | 88.5% (median error 1.1 px) |
 
-- **The drone is not aligned with the pitch.** Its tilt is −2.2° to +4.5° depending on the clip, and it rotates by up to 4.9° within a clip. All 60 clips are calibrated every 10 frames, with a maximum 6-point reprojection error of 0.073 m.
-- **How the lines are chosen:** every combination of candidate touchlines, goal lines and halfway line is scored by how well the projected 105 × 68 m model lands on white paint, including the penalty boxes and the centre circle. Picking the outermost lines instead locks onto banner edges and fences.
+The TeamTrack paper reports a fine-tuned mAP50-95 of 0.235 on soccer_top. We attribute the gain to training on native-resolution tiles instead of downscaled 4K frames.
 
-![pitch overlay](docs/pitch-overlay.jpg)
+**2×2 decomposition: offside player F1** (pitch-coordinate rule)
 
-**Demo video:** [`docs/kick-demo-1320.mp4`](docs/kick-demo-1320.mp4). It shows val clip 1320–1350 with ground-truth tracks, the ball-noise TCN and the pitch-coordinate offside line.
+| | Ground-truth tracks | Learned tracks (3-class) |
+|---|---|---|
+| Labelled kick frames | ① 0.941 | ③ 0.909 |
+| Predicted kick frames | ② 0.799 | ④ **0.882** |
 
-## Setup
+**What the kick detector is trained on** (evaluated on learned tracks)
 
-```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-```
+| Training input | Kick F1@±2 (seed mean) | Seed ensemble | ④ Offside F1 (ensemble) |
+|---|---|---|---|
+| Ground-truth tracks | 0.678 | 0.703 | 0.765 |
+| Learned tracks | 0.842 ± 0.011 | 0.864 | **0.882** |
+| Ground-truth + learned tracks | 0.892 ± 0.021 | 0.896 | 0.727 |
 
-Place soccer_top from TeamTrack (<https://github.com/AtomScott/TeamTrack>) as below. The videos are only needed for figures, videos and the homography.
+- **The team-colour failure:** with the 2-class detector and colour-cluster team assignment, cell ③ was only 0.232. A single goalkeeper assigned to the wrong team flips the kicking team and the attack direction (`docs/learned-tracks-failure.jpg`). Learning the team as a detector class fixed this.
+- **Small sample:** val has only 16 labelled offside players, so 2–3 true positives move F1 by 0.1–0.15. The choice of kick detector should be confirmed on test.
+- **No cross-validation on learned tracks:** the learned tracks of the train clips come from frames the detector was trained on, so they are cleaner than the val tracks.
 
-```
-teamtrack/soccer_top/{train,val,test}/annotations/<clip>.csv
-teamtrack/soccer_top/{train,val,test}/videos/<clip>.mp4
-```
-
-The team labels are in `labels_full/pass_offside/<split>/<clip>.json`:
-
-- Each kick has its video `frame` and the attackers beyond the offside line at that moment (`offside_players`).
-- They are position labels: the Law 11 exceptions (own half, behind the ball, set pieces) are ignored.
-- The labelling tool is `tools/pass_offside_labeler.py`.
+![learned tracks failure (2-class)](docs/learned-tracks-failure.jpg)
 
 ## Running
 
-```bash
-python -m offside.rule_kick                                   # rule K0/K1 (tuned on train -> runs/k1_params.json)
-python -m offside.tcn --arch tcn --r 2 --seeds 0 1 2 --name ckpt_tcn_r2
-python -m offside.tcn --arch tcn --r 2 --ball_jitter 6 --drop_ball 0.5 --seeds 0 1 2 --name ckpt_tcn_r2_noisy
-python -m offside.tcn --arch tcn --r 2 --ball_jitter 6 --drop_ball 0.5 --fold 0 --name cv_tcn   # folds 0..4
-python -m offside.rule_cv                                     # the same 5 folds for the rule
-python -m offside.robust_eval runs/ckpt_tcn_r2 runs/ckpt_tcn_r2_noisy
+Data setup and the ground-truth-track commands are the same as on the gt-tracks branch. One GPU is enough: detector training takes 30 epochs, and tracking takes about a minute per clip.
 
-mkdir -p runs && cp results/pitch_keyframes.json runs/        # or: python -m offside.pitch runs/pitch_keyframes.json --step 10
-python -m offside.rule_offside --pitch                        # pixel vs pitch-coordinate rule (train+val)
-python -m offside.rule_offside --kicks runs/ckpt_tcn_r2_noisy --split val --seeds 0 1 2 --pitch_rule
-python -m offside.make_video 1320_1350 60 660 demo.mp4 --run runs/ckpt_tcn_r2_noisy
+```bash
+pip install -r requirements.txt
+
+python -m offside.yolo_data yolo_tiles                         # native-resolution tiles + YOLO labels (player / ball)
+python -m offside.yolo_relabel yolo_tiles yolo3                # the same tiles relabelled as team0 / team1 / ball
+python -m offside.yolo_train yolo3/data.yaml runs/yolo --model yolo11s.pt --epochs 30
+
+python -m offside.track_pipeline runs/yolo/<exp>/weights/best.pt val   runs/tracks_val3
+python -m offside.track_pipeline runs/yolo/<exp>/weights/best.pt train runs/tracks_train3
+
+cp results/pitch_keyframes.json runs/                          # homography keyframes (or: python -m offside.pitch)
+python -m offside.tcn --r 2 --ball_jitter 6 --drop_ball 0.5 --seeds 0 1 2 \
+    --tracks runs/tracks_train3 runs/tracks_val3 --tracks_mode learned --name ckpt_tcn_r2_learned
+python -m offside.eval_learned runs/tracks_val3 val --pitch --kick_runs runs/ckpt_tcn_r2_learned
+python -m offside.make_video 1320_1350 60 660 auto.mp4 --run runs/ckpt_tcn_r2_learned --tracks runs/tracks_val3
 ```
 
-The test split is evaluated only when a script is given `--test`.
+With the 2-class detector, first build the reference shirt colours from the train ground truth, then pass them to the evaluation:
 
-## Files
+```bash
+python -m offside.team_ref runs/team_ref.json
+python -m offside.eval_learned runs/tracks_val val --team_ref runs/team_ref.json
+```
+
+## Files added on this branch
 
 | File | Contents |
 |---|---|
-| `offside/data.py` | Label and ground-truth track loading, split checks, ball trajectory, attack direction |
-| `offside/features.py` | 52-d per-frame features (11 ball + 5 nearest players × 7 + 6 summary), augmentation |
-| `offside/metrics.py` | P/R/F1 at frame tolerances ±{0,1,2,5,15}, mAP |
-| `offside/rule_kick.py`, `offside/rule_cv.py` | Rule-based kick detector and its cross-validation |
-| `offside/tcn.py` | TCN / BiGRU / Transformer heads, ±r targets, offset head, 5-fold CV |
-| `offside/robust_eval.py` | Robustness to ball-position noise |
-| `offside/pitch.py`, `offside/pitch_figs.py` | Homography from the painted lines, per-frame interpolation, figures |
-| `offside/rule_offside.py` | Geometric rule (pixel and pitch coordinates), the ground-truth-track cells of the 2×2 table, kick-timing sensitivity |
-| `offside/figures.py`, `offside/make_video.py` | Figures and demo video |
-| `results/` | Cross-validation tables, per-run summaries, homography keyframes, rule comparison log |
+| `offside/yolo_data.py`, `offside/yolo_relabel.py`, `offside/yolo_train.py` | 4K → 1280 tile dataset, 3-class labels, ultralytics training |
+| `offside/track_pipeline.py` | Tiled inference + per-class NMS, ByteTrack, ball selection (highest score near the previous position), tracklet team vote |
+| `offside/team_ref.py` | Reference shirt colours for the 2-class detector (Lab, grass excluded) |
+| `offside/eval_learned.py` | Cells ③ and ④: predicted players are matched to ground truth (Hungarian, for scoring only), seed ensembles |
+| `offside/diag_learned.py`, `offside/vis_learned.py` | Diagnostics such as kicking-team accuracy, failure-case figure |
+| `offside/tcn.py` | `--tracks` (train/evaluate on learned tracks), `--tracks_mode both` |
+| `offside/make_video.py` | `--tracks` (full-pipeline demo) |
+| `results/learned_tracks/` | val evaluation logs (pixel and pitch rule), summaries of the retrained kick detectors |
+| `results/yolo_2class/`, `results/yolo_3class/` | Detector training curves and settings |

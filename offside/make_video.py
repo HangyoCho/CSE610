@@ -28,13 +28,30 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--hold", type=int, default=20, help="frames to keep the offside line after a detected kick")
     ap.add_argument("--pixel", action="store_true", help="old vertical pixel line instead of the pitch-homography line")
+    ap.add_argument("--tracks", default=None, help="dir of learned tracks: boxes, teams, ball and kick probabilities all "
+                                                   "come from the video (fully automatic); GT kicks stay in the strip")
     a = ap.parse_args()
     c = [c for c in load_clips() if c.name.endswith(a.clip)][0]
     seen = None
-    boxes, ents = c.boxes, c.ents
-    prob = np.load(os.path.join(a.run, f"probs_seed{a.seed}.npz"))[c.name]
-    thr = torch.load(os.path.join(a.run, f"model_seed{a.seed}.pt"), weights_only=False)["thr"]
-    ball, _ = ball_track(c)
+    if a.tracks:
+        from .eval_learned import load_pred, pred_ball
+        from .features import frame_features
+        from .tcn import model_from_ckpt, split_out
+        boxes, ents, bconf = load_pred(os.path.join(a.tracks, c.name + ".npz"))
+        T = min(len(boxes), 900)
+        ball, seen = pred_ball(boxes, bconf)
+        ck = torch.load(os.path.join(a.run, f"model_seed{a.seed}.pt"), weights_only=False, map_location="cpu")
+        model = model_from_ckpt(ck); model.eval()
+        ctr = boxes[:T, :-1, :2] + boxes[:T, :-1, 2:] / 2
+        feat = frame_features(ball[:T], seen[:T], ctr, np.array([int(e[0]) for e in ents[:-1]]), fill=False)
+        with torch.no_grad():
+            lg, _ = split_out(model(torch.from_numpy(((feat - ck["mu"]) / ck["sd"]).astype(np.float32))[None]))
+        prob, thr = torch.sigmoid(lg)[0].numpy(), ck["thr"]
+    else:
+        boxes, ents = c.boxes, c.ents
+        prob = np.load(os.path.join(a.run, f"probs_seed{a.seed}.npz"))[c.name]
+        thr = torch.load(os.path.join(a.run, f"model_seed{a.seed}.pt"), weights_only=False)["thr"]
+        ball, _ = ball_track(c)
     pk, _ = decode(prob, thr)
     lt = defends_left(c)
     pm = None
@@ -80,7 +97,8 @@ def main():
         if seen is None or seen[f]:
             cv2.circle(vis, (int(ball[f][0] * s), int(ball[f][1] * s)), 7, (0, 230, 255), 2)
         cv2.rectangle(vis, (0, 0), (W_OUT, 34), (0, 0, 0), -1)
-        head = "GT tracks: TCN kick detector + offside line from pitch homography"
+        head = ("fully automatic: YOLO11s 3-class + ByteTrack + TCN + pitch homography" if a.tracks else
+                "GT tracks: TCN kick detector + offside line from pitch homography")
         cv2.putText(vis, f"val {c.name[-9:]}  frame {f}  t={f / 29.97:5.1f}s   {head}",
                     (10, 23), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
         if active:
