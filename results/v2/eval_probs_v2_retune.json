@@ -1,0 +1,233 @@
+[
+ {
+  "run": "ckpt_tcn_r2_learned",
+  "member": "seed0",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.725,
+  "f1_0": 0.35820895522388063,
+  "f1_1": 0.7014925373134329,
+  "f1_2": 0.8358208955223881,
+  "offside_f1": 0.8823529411764706
+ },
+ {
+  "run": "ckpt_tcn_r2_learned",
+  "member": "seed1",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.725,
+  "f1_0": 0.40875912408759124,
+  "f1_1": 0.759124087591241,
+  "f1_2": 0.832116788321168,
+  "offside_f1": 0.6666666666666666
+ },
+ {
+  "run": "ckpt_tcn_r2_learned",
+  "member": "seed2",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.625,
+  "f1_0": 0.2706766917293233,
+  "f1_1": 0.6917293233082707,
+  "f1_2": 0.8571428571428571,
+  "offside_f1": 0.8823529411764706
+ },
+ {
+  "run": "ckpt_tcn_r2_learned",
+  "member": "ensemble",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.525,
+  "f1_0": 0.291970802919708,
+  "f1_1": 0.7445255474452556,
+  "f1_2": 0.8759124087591241,
+  "offside_f1": 0.8571428571428571
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34",
+  "member": "seed0",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.625,
+  "f1_0": 0.31205673758865243,
+  "f1_1": 0.7659574468085105,
+  "f1_2": 0.8794326241134752,
+  "offside_f1": 0.5882352941176471
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34",
+  "member": "seed1",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.8,
+  "f1_0": 0.35555555555555557,
+  "f1_1": 0.7703703703703704,
+  "f1_2": 0.9037037037037037,
+  "offside_f1": 0.7878787878787878
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34",
+  "member": "seed2",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.75,
+  "f1_0": 0.3333333333333333,
+  "f1_1": 0.782608695652174,
+  "f1_2": 0.8985507246376812,
+  "offside_f1": 0.9142857142857143
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34",
+  "member": "seed3",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.575,
+  "f1_0": 0.3357664233576642,
+  "f1_1": 0.7445255474452556,
+  "f1_2": 0.8613138686131386,
+  "offside_f1": 0.7878787878787878
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34",
+  "member": "seed4",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.7,
+  "f1_0": 0.3478260869565218,
+  "f1_1": 0.7681159420289856,
+  "f1_2": 0.8695652173913043,
+  "offside_f1": 0.8
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34",
+  "member": "ensemble",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.575,
+  "f1_0": 0.3676470588235295,
+  "f1_1": 0.7647058823529412,
+  "f1_2": 0.8970588235294118,
+  "offside_f1": 0.8823529411764706
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "seed0",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.925,
+  "f1_0": 0.37681159420289856,
+  "f1_1": 0.7391304347826085,
+  "f1_2": 0.8405797101449276,
+  "offside_f1": 0.5806451612903226
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "seed1",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.825,
+  "f1_0": 0.35616438356164387,
+  "f1_1": 0.6849315068493151,
+  "f1_2": 0.7945205479452054,
+  "offside_f1": 0.6153846153846154
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "seed2",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.9,
+  "f1_0": 0.32857142857142857,
+  "f1_1": 0.7142857142857144,
+  "f1_2": 0.8142857142857143,
+  "offside_f1": 0.7272727272727273
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "seed3",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.85,
+  "f1_0": 0.2695035460992908,
+  "f1_1": 0.6808510638297872,
+  "f1_2": 0.8368794326241135,
+  "offside_f1": 0.6470588235294118
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "seed4",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.85,
+  "f1_0": 0.3211678832116788,
+  "f1_1": 0.7007299270072992,
+  "f1_2": 0.8175182481751825,
+  "offside_f1": 0.6875
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "seed5",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.625,
+  "f1_0": 0.31205673758865243,
+  "f1_1": 0.7659574468085105,
+  "f1_2": 0.8794326241134752,
+  "offside_f1": 0.5882352941176471
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "seed6",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.8,
+  "f1_0": 0.35555555555555557,
+  "f1_1": 0.7703703703703704,
+  "f1_2": 0.9037037037037037,
+  "offside_f1": 0.7878787878787878
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "seed7",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.75,
+  "f1_0": 0.3333333333333333,
+  "f1_1": 0.782608695652174,
+  "f1_2": 0.8985507246376812,
+  "offside_f1": 0.9142857142857143
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "seed8",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.575,
+  "f1_0": 0.3357664233576642,
+  "f1_1": 0.7445255474452556,
+  "f1_2": 0.8613138686131386,
+  "offside_f1": 0.7878787878787878
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "seed9",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.7,
+  "f1_0": 0.3478260869565218,
+  "f1_1": 0.7681159420289856,
+  "f1_2": 0.8695652173913043,
+  "offside_f1": 0.8
+ },
+ {
+  "run": "ckpt_tcn_r2_learned_off+ckpt_tcn_r2_learned_off_s34+ckpt_mamba_off_r2_learned+ckpt_mamba_off_r2_learned_s34",
+  "member": "ensemble",
+  "sigma": 0.0,
+  "dist": 5,
+  "thr": 0.65,
+  "f1_0": 0.3111111111111111,
+  "f1_1": 0.7703703703703704,
+  "f1_2": 0.9037037037037037,
+  "offside_f1": 0.5625
+ }
+]

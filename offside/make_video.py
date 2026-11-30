@@ -28,6 +28,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--hold", type=int, default=20, help="frames to keep the offside line after a detected kick")
     ap.add_argument("--pixel", action="store_true", help="old vertical pixel line instead of the pitch-homography line")
+    ap.add_argument("--head", default=None, help="title text on the video (default: describes the TCN pipeline)")
+    ap.add_argument("--ensemble", action="store_true", help="with --tracks: average every model_seed*.pt in --run (dirs joined by +)")
+    ap.add_argument("--thr", type=float, default=None, help="override the decision threshold (e.g. the re-tuned ensemble threshold)")
     ap.add_argument("--tracks", default=None, help="dir of learned tracks: boxes, teams, ball and kick probabilities all "
                                                    "come from the video (fully automatic); GT kicks stay in the strip")
     a = ap.parse_args()
@@ -40,18 +43,25 @@ def main():
         boxes, ents, bconf = load_pred(os.path.join(a.tracks, c.name + ".npz"))
         T = min(len(boxes), 900)
         ball, seen = pred_ball(boxes, bconf)
-        ck = torch.load(os.path.join(a.run, f"model_seed{a.seed}.pt"), weights_only=False, map_location="cpu")
-        model = model_from_ckpt(ck); model.eval()
+        paths = (sorted(p for d in a.run.split("+") for p in glob.glob(os.path.join(d, "model_seed*.pt"))) if a.ensemble
+                 else [os.path.join(a.run, f"model_seed{a.seed}.pt")])
         ctr = boxes[:T, :-1, :2] + boxes[:T, :-1, 2:] / 2
         feat = frame_features(ball[:T], seen[:T], ctr, np.array([int(e[0]) for e in ents[:-1]]), fill=False)
-        with torch.no_grad():
-            lg, _ = split_out(model(torch.from_numpy(((feat - ck["mu"]) / ck["sd"]).astype(np.float32))[None]))
-        prob, thr = torch.sigmoid(lg)[0].numpy(), ck["thr"]
+        probs, thrs = [], []
+        for path in paths:
+            ck = torch.load(path, weights_only=False, map_location="cpu")
+            model = model_from_ckpt(ck); model.eval()
+            with torch.no_grad():
+                lg, _ = split_out(model(torch.from_numpy(((feat - ck["mu"]) / ck["sd"]).astype(np.float32))[None]))
+            probs.append(torch.sigmoid(lg)[0].numpy()); thrs.append(ck["thr"])
+        prob, thr = np.mean(probs, 0), float(np.mean(thrs))
     else:
         boxes, ents = c.boxes, c.ents
         prob = np.load(os.path.join(a.run, f"probs_seed{a.seed}.npz"))[c.name]
         thr = torch.load(os.path.join(a.run, f"model_seed{a.seed}.pt"), weights_only=False)["thr"]
         ball, _ = ball_track(c)
+    if a.thr is not None:
+        thr = a.thr
     pk, _ = decode(prob, thr)
     lt = defends_left(c)
     pm = None
@@ -97,8 +107,8 @@ def main():
         if seen is None or seen[f]:
             cv2.circle(vis, (int(ball[f][0] * s), int(ball[f][1] * s)), 7, (0, 230, 255), 2)
         cv2.rectangle(vis, (0, 0), (W_OUT, 34), (0, 0, 0), -1)
-        head = ("fully automatic: YOLO11s 3-class + ByteTrack + TCN + pitch homography" if a.tracks else
-                "GT tracks: TCN kick detector + offside line from pitch homography")
+        head = a.head or ("fully automatic: YOLO11s 3-class + ByteTrack + TCN + pitch homography" if a.tracks else
+                          "GT tracks: TCN kick detector + offside line from pitch homography")
         cv2.putText(vis, f"val {c.name[-9:]}  frame {f}  t={f / 29.97:5.1f}s   {head}",
                     (10, 23), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
         if active:

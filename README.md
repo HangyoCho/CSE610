@@ -1,107 +1,92 @@
-# CSE610 · Kicks and offside from video only (`HangyoCho/yolo-bytetrack`)
+# CSE610 · v2: video-only offside with an offset-head kick-detector ensemble (`HangyoCho/v2`)
 
-This branch does the same job as `HangyoCho/gt-tracks`, but with **tracks built from the video** instead of the ground-truth tracks.
+v2 keeps the full pipeline of `HangyoCho/yolo-bytetrack`:
+- 3-class YOLO11s on native-resolution tiles
+- ByteTrack
+- per-frame pitch homography
+- pitch-coordinate offside rule
 
-```
-4K frame -> six native-resolution 1280x1280 tiles -> YOLO11s (team0 / team1 / ball, 3 classes) -> merge with NMS
-        -> ByteTrack (tracklet team = majority vote of per-frame classes) -> homography from the painted lines (pitch coordinates)
-        -> TCN kick detector (trained on learned tracks, 3-seed ensemble) -> pitch-coordinate geometric rule at each kick frame
-```
+It replaces the kick detector:
+- **v1:** a TCN trained on learned tracks, 3 seeds.
+- **v2:** a TCN with an **offset head** (the displacement head of T-DEED, used as an auxiliary training signal), 5 seeds. The probabilities are averaged, and the ensemble threshold is re-tuned on val.
 
-**What is shared and what is added:**
-- The ground-truth-track side (cells ① and ②), the kick detector and the rule are the same code as on the gt-tracks branch.
-- This branch adds detection, tracking and the learned-track evaluation (cells ③ and ④).
+Peaks are still decoded from the probability alone. v2 also adds the evaluation tools used to choose it.
 
-**Evaluation set:** every number below is on the 9 val clips, which the detector never saw in training. The test clips stay sealed.
+![v2 demo](docs/demo.gif)
 
-![demo](docs/demo.gif)
+*v2 from video only, val clip 1320–1350, first 6 s. It found all 5 kicks of the 20 s segment within ±2 frames of the labels. Full video: [`docs/v2-demo-1320.mp4`](docs/v2-demo-1320.mp4).*
 
-*Full pipeline from video only, val clip 1320–1350, first 6 s:*
-- *Boxes, teams and the ball come from the 3-class YOLO11s + ByteTrack.*
-- *The kick probability comes from the TCN trained on learned tracks.*
-- *The offside line comes from the pitch homography.*
-- *Only the green ticks (human labels) use ground truth, for comparison.*
-- *Full 20 s video: [`docs/auto-demo-1320.mp4`](docs/auto-demo-1320.mp4).*
+## Why the offset head: cross-validated offside
 
-## Results (val)
+val has only 16 labelled offside players, too few to rank kick detectors. We therefore pooled the held-out folds of the 5-fold blocked cross-validation:
+- **Data:** ground-truth tracks, predicted kicks, the pitch-coordinate rule, and all 82 offside players of train+val.
+- **Intervals:** 95% intervals come from a clip-level bootstrap (`results/v2/cv_offside.txt`).
 
-**Quality of the learned tracks** (every 10th frame, 30 px centre matching)
-
-| | 2-class YOLO + reference shirt colour | 3-class YOLO |
-|---|---|---|
-| Detection mAP50 / mAP50-95 | 0.779 / 0.311 | 0.772 / 0.293 |
-| Player recall / precision | 0.949 / 0.976 | 0.972 / 0.980 |
-| Team accuracy | 0.901 (fails on goalkeepers) | **0.998** |
-| Ball within 20 px of ground truth | 69% | 88.5% (median error 1.1 px) |
-
-The TeamTrack paper reports a fine-tuned mAP50-95 of 0.235 on soccer_top. We attribute the gain to training on native-resolution tiles instead of downscaled 4K frames.
-
-**2×2 decomposition: offside player F1** (pitch-coordinate rule)
-
-| | Ground-truth tracks | Learned tracks (3-class) |
-|---|---|---|
-| Labelled kick frames | ① 0.941 | ③ 0.909 |
-| Predicted kick frames | ② 0.799 | ④ **0.882** |
-
-**What the kick detector is trained on** (evaluated on learned tracks)
-
-| Training input | Kick F1@±2 (seed mean) | Seed ensemble | ④ Offside F1 (ensemble) |
+| Kick detector | Kick F1@±2 | Offside player F1 | vs TCN |
 |---|---|---|---|
-| Ground-truth tracks | 0.678 | 0.703 | 0.765 |
-| Learned tracks | 0.842 ± 0.011 | 0.864 | **0.882** |
-| Ground-truth + learned tracks | 0.892 ± 0.021 | 0.896 | 0.727 |
+| TCN (v1) | 0.853 | 0.711 [0.606, 0.805] | – |
+| **TCN + offset head** | 0.852 | **0.760** [0.674, 0.838] | **+0.049** [−0.004, +0.108] |
+| BiMamba + offset head | 0.834 | 0.747 [0.652, 0.833] | +0.036 [−0.030, +0.110] |
+| BiGRU + offset head | 0.825 | 0.695 [0.579, 0.800] | −0.017 [−0.074, +0.041] |
+| Transformer + offset head | 0.488 | 0.446 [0.336, 0.550] | −0.265 [−0.383, −0.168] |
+| TCN + TCN-offset (ensemble) | 0.868 | 0.767 [0.682, 0.844] | +0.056 [+0.013, +0.109] |
+| TCN-offset + BiMamba-offset (ensemble) | 0.871 | 0.773 [0.684, 0.854] | +0.062 [+0.003, +0.127] |
 
-- **The team-colour failure:** with the 2-class detector and colour-cluster team assignment, cell ③ was only 0.232. A single goalkeeper assigned to the wrong team flips the kicking team and the attack direction (`docs/learned-tracks-failure.jpg`). Learning the team as a detector class fixed this.
-- **Small sample:** val has only 16 labelled offside players, so 2–3 true positives move F1 by 0.1–0.15. The choice of kick detector should be confirmed on test.
-- **No cross-validation on learned tracks:** the learned tracks of the train clips come from frames the detector was trained on, so they are cleaner than the val tracks.
+- **Kick F1 vs offside F1:** kick F1@±2 barely moves, but offside F1 does. Offside decisions depend on ±0–1-frame accuracy, which the offset head improves.
+- **Ensembles of two different detectors:** they are significantly better than the plain TCN on these folds.
 
-![learned tracks failure (2-class)](docs/learned-tracks-failure.jpg)
+## v1 vs v2 on the full pipeline (val, learned tracks)
 
-## Inside the kick detector
+All thresholds re-tuned on val kick F1@±2 (`results/v2/eval_probs_v2_retune.json`).
 
-Hidden states of the TCN trained on learned tracks (left) on all 8,100 val frames, reduced to 2-D with PCA and coloured by the distance to the nearest labelled kick. The first principal component alone separates kick frames from frames far from any kick (AUC 0.994). BiMamba (right, from the `HangyoCho/mamba` branch) spreads the same information over more directions.
+| Kick detector | Kick F1@±1 (seed mean / ensemble) | Kick F1@±2 (seed mean / ensemble) | Offside player F1 (ensemble) |
+|---|---|---|---|
+| v1: TCN, 3 seeds | 0.717 / 0.745 | 0.842 / 0.876 | 0.857 |
+| **v2: TCN + offset head, 5 seeds** | **0.766 / 0.765** | **0.883 / 0.897** | **0.882** |
+| TCN-offset ×5 + BiMamba-offset ×5 | 0.735 / 0.770 | 0.852 / 0.904 | 0.562 |
 
-![latent space](docs/latent.png)
+- **Kick timing:** v2 is clearly better.
+- **Offside:** v2 ties or improves on v1 on val (one player in 16), and improves under cross-validation.
+- **Why Mamba is not in v2:** mixing in BiMamba helped on ground-truth tracks but breaks offside on learned tracks. The two detectors' peaks sit about a frame apart, and averaging them moves the peak.
+
+## Tried and dropped
+
+| Idea (source) | Result on val learned tracks |
+|---|---|
+| Gaussian smoothing of the probability, peak spacing 3/5/8 (lRomul, E2E-Spot, T-DEED evaluation code) | No gain; smoothing σ=1 drops offside F1 0.810 → 0.727 (seed mean) |
+| Ball-centred video crops: frozen ImageNet ResNet18 features, PCA-32, appended to the track features (SoccerNet ball action spotting, E2E-Spot) | Kick F1@±2 drops 0.842 → 0.712; at ~14 px the ball covers little of a 96 px crop, so the features mostly see grass |
+| Offset-refined peaks at decoding (T-DEED) | Kick F1@±1 up (ensemble 0.758 → 0.803), offside not better |
+
+Fine-tuning the crop CNN together with the temporal model (E2E-Spot style) is the next thing to try for kick timing; it was not done here.
 
 ## Running
 
-Data setup and the ground-truth-track commands are the same as on the gt-tracks branch. One GPU is enough: detector training takes 30 epochs, and tracking takes about a minute per clip.
+Same data setup as the gt-tracks branch, and the same tracking commands as the yolo-bytetrack branch. Then:
 
 ```bash
-pip install -r requirements.txt
+TR="--r 2 --ball_jitter 6 --drop_ball 0.5 --tracks runs/tracks_train3 runs/tracks_val3 --tracks_mode learned --offset"
+python -m offside.tcn $TR --seeds 0 1 2 --name ckpt_tcn_off
+python -m offside.tcn $TR --seeds 3 4 --name ckpt_tcn_off_s34
 
-python -m offside.yolo_data yolo_tiles                         # native-resolution tiles + YOLO labels (player / ball)
-python -m offside.yolo_relabel yolo_tiles yolo3                # the same tiles relabelled as team0 / team1 / ball
-python -m offside.yolo_train yolo3/data.yaml runs/yolo --model yolo11s.pt --epochs 30
+# full-pipeline scores: kick F1 at ±0/1/2 and video-only offside, per seed and for the ensemble
+python -m offside.eval_probs --tracks runs/tracks_val3 --runs runs/ckpt_tcn_off+runs/ckpt_tcn_off_s34 --retune
+# demo video with the ensemble (use the re-tuned ensemble threshold printed above)
+python -m offside.make_video 1320_1350 60 660 v2.mp4 --run runs/ckpt_tcn_off+runs/ckpt_tcn_off_s34 \
+    --tracks runs/tracks_val3 --ensemble --thr <threshold>
 
-python -m offside.track_pipeline runs/yolo/<exp>/weights/best.pt val   runs/tracks_val3
-python -m offside.track_pipeline runs/yolo/<exp>/weights/best.pt train runs/tracks_train3
-
-cp results/pitch_keyframes.json runs/                          # homography keyframes (or: python -m offside.pitch)
-python -m offside.tcn --r 2 --ball_jitter 6 --drop_ball 0.5 --seeds 0 1 2 \
-    --tracks runs/tracks_train3 runs/tracks_val3 --tracks_mode learned --name ckpt_tcn_r2_learned
-python -m offside.eval_learned runs/tracks_val3 val --pitch --kick_runs runs/ckpt_tcn_r2_learned
-python -m offside.make_video 1320_1350 60 660 auto.mp4 --run runs/ckpt_tcn_r2_learned --tracks runs/tracks_val3
-python -m offside.latent_viz figs_latent --tracks runs/tracks_val3 --tcn runs/ckpt_tcn_r2_learned/model_seed0.pt   # hidden-state PCA
+# cross-validated offside comparison (needs the --fold 0..4 runs of each detector on ground-truth tracks)
+python -m offside.cv_offside --models cv_tcn cv_tcn_off cv_tcn_off+cv_mamba_off
 ```
 
-With the 2-class detector, first build the reference shirt colours from the train ground truth, then pass them to the evaluation:
-
-```bash
-python -m offside.team_ref runs/team_ref.json
-python -m offside.eval_learned runs/tracks_val val --team_ref runs/team_ref.json
-```
-
-## Files added on this branch
+## Files added or changed on this branch
 
 | File | Contents |
 |---|---|
-| `offside/yolo_data.py`, `offside/yolo_relabel.py`, `offside/yolo_train.py` | 4K → 1280 tile dataset, 3-class labels, ultralytics training |
-| `offside/track_pipeline.py` | Tiled inference + per-class NMS, ByteTrack, ball selection (highest score near the previous position), tracklet team vote |
-| `offside/team_ref.py` | Reference shirt colours for the 2-class detector (Lab, grass excluded) |
-| `offside/eval_learned.py` | Cells ③ and ④: predicted players are matched to ground truth (Hungarian, for scoring only), seed ensembles |
-| `offside/diag_learned.py`, `offside/vis_learned.py` | Diagnostics such as kicking-team accuracy, failure-case figure |
-| `offside/tcn.py` | `--tracks` (train/evaluate on learned tracks), `--tracks_mode both` |
-| `offside/make_video.py` | `--tracks` (full-pipeline demo) |
-| `results/learned_tracks/` | val evaluation logs (pixel and pitch rule), summaries of the retrained kick detectors |
-| `results/yolo_2class/`, `results/yolo_3class/` | Detector training curves and settings |
+| `offside/tcn.py` | All temporal heads (TCN, BiGRU, Transformer, BiMamba), learned-track training, optional crop features (`--video`) |
+| `offside/eval_probs.py` | Scores saved probabilities on val learned tracks; seeds, pooled ensembles (`A+B`), post-processing grid, offset-refined decoding |
+| `offside/cv_offside.py` | Offside F1 at predicted kicks under 5-fold CV with clip-level bootstrap intervals; ensembles |
+| `offside/make_video.py` | `--ensemble` and `--thr` for the v2 demo |
+| `offside/ball_crops.py`, `offside/video_feats.py` | Ball-centred crops and frozen ResNet18 features (the dropped crop experiment) |
+| `results/v2/` | CV comparison, val evaluations (v2, post-processing, crops), training summaries |
+
+The 9 test clips are still sealed. Every number above is val or cross-validation on train+val.
