@@ -7,7 +7,13 @@ Using the **ground-truth tracks** of TeamTrack soccer_top (top-down drone video,
 
 The version that also runs a detector and tracker (YOLO + ByteTrack) lives on the `HangyoCho/yolo-bytetrack` branch. The 9 test clips stay sealed until the team fixes the final setup, so every number below is train/val.
 
-![offside example](docs/offside-example.jpg)
+![demo](docs/demo.gif)
+
+*Val clip 1320–1350, first 6 s:*
+- *Inputs: ground-truth tracks and the ball-noise TCN.*
+- *The strip at the bottom is the kick probability (orange = detected kick, green = labelled kick).*
+- *At each detected kick, the offside line parallel to the goal line (magenta) and the attackers beyond it (green boxes) are shown.*
+- *Full 20 s video: [`docs/kick-demo-1320.mp4`](docs/kick-demo-1320.mp4).*
 
 ## Results
 
