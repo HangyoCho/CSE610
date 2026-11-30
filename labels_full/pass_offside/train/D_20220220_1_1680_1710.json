@@ -1,0 +1,10 @@
+{
+ "dataset": "TeamTrack soccer_top",
+ "split": "test",
+ "clip": "D_20220220_1_1680_1710",
+ "video": "teamtrack\\soccer_top\\test\\videos\\D_20220220_1_1680_1710.mp4",
+ "fps": 29.97,
+ "n_frames": 900,
+ "frame_convention": "frame = 0-based video frame; csv_row = TeamTrack csv 'frame' index used for the boxes",
+ "events": []
+}

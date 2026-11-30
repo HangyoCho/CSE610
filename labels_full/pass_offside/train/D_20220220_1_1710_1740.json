@@ -1,0 +1,19 @@
+{
+ "dataset": "TeamTrack soccer_top",
+ "split": "test",
+ "clip": "D_20220220_1_1710_1740",
+ "video": "teamtrack\\soccer_top\\test\\videos\\D_20220220_1_1710_1740.mp4",
+ "fps": 29.97,
+ "n_frames": 900,
+ "frame_convention": "frame = 0-based video frame; csv_row = TeamTrack csv 'frame' index used for the boxes",
+ "events": [
+  {
+   "frame": 352,
+   "csv_row": 353,
+   "label_offset": 0,
+   "clip_time_s": 11.745,
+   "match_time_s": 1721.745,
+   "offside_players": []
+  }
+ ]
+}

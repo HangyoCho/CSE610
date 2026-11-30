@@ -1,0 +1,98 @@
+{
+ "dataset": "TeamTrack soccer_top",
+ "split": "test",
+ "clip": "D_20220220_1_1620_1650",
+ "video": "teamtrack\\soccer_top\\test\\videos\\D_20220220_1_1620_1650.mp4",
+ "fps": 29.97,
+ "n_frames": 900,
+ "frame_convention": "frame = 0-based video frame; csv_row = TeamTrack csv 'frame' index used for the boxes",
+ "events": [
+  {
+   "frame": 76,
+   "csv_row": 77,
+   "label_offset": 0,
+   "clip_time_s": 2.536,
+   "match_time_s": 1622.536,
+   "offside_players": []
+  },
+  {
+   "frame": 171,
+   "csv_row": 172,
+   "label_offset": 0,
+   "clip_time_s": 5.706,
+   "match_time_s": 1625.706,
+   "offside_players": []
+  },
+  {
+   "frame": 212,
+   "csv_row": 213,
+   "label_offset": 0,
+   "clip_time_s": 7.074,
+   "match_time_s": 1627.074,
+   "offside_players": []
+  },
+  {
+   "frame": 329,
+   "csv_row": 330,
+   "label_offset": 0,
+   "clip_time_s": 10.978,
+   "match_time_s": 1630.978,
+   "offside_players": [
+    {
+     "team": "1",
+     "id": "7"
+    }
+   ]
+  },
+  {
+   "frame": 500,
+   "csv_row": 501,
+   "label_offset": 0,
+   "clip_time_s": 16.683,
+   "match_time_s": 1636.683,
+   "offside_players": [
+    {
+     "team": "1",
+     "id": "0"
+    }
+   ]
+  },
+  {
+   "frame": 556,
+   "csv_row": 557,
+   "label_offset": 0,
+   "clip_time_s": 18.552,
+   "match_time_s": 1638.552,
+   "offside_players": []
+  },
+  {
+   "frame": 591,
+   "csv_row": 592,
+   "label_offset": 0,
+   "clip_time_s": 19.72,
+   "match_time_s": 1639.72,
+   "offside_players": [
+    {
+     "team": "1",
+     "id": "0"
+    }
+   ]
+  },
+  {
+   "frame": 677,
+   "csv_row": 678,
+   "label_offset": 0,
+   "clip_time_s": 22.589,
+   "match_time_s": 1642.589,
+   "offside_players": []
+  },
+  {
+   "frame": 770,
+   "csv_row": 771,
+   "label_offset": 0,
+   "clip_time_s": 25.692,
+   "match_time_s": 1645.692,
+   "offside_players": []
+  }
+ ]
+}

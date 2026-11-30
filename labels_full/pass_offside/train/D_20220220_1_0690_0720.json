@@ -1,0 +1,119 @@
+{
+ "dataset": "TeamTrack soccer_top",
+ "split": "train",
+ "clip": "D_20220220_1_0690_0720",
+ "video": "teamtrack/soccer_top/train/videos/D_20220220_1_0690_0720.mp4",
+ "fps": 29.97,
+ "n_frames": 900,
+ "frame_convention": "frame = 0-based video frame; csv_row = TeamTrack csv 'frame' index used for the boxes",
+ "events": [
+  {
+   "frame": 26,
+   "csv_row": 27,
+   "label_offset": 0,
+   "clip_time_s": 0.868,
+   "match_time_s": 690.868,
+   "offside_players": [
+    {
+     "team": "0",
+     "id": "2"
+    }
+   ]
+  },
+  {
+   "frame": 103,
+   "csv_row": 104,
+   "label_offset": 0,
+   "clip_time_s": 3.437,
+   "match_time_s": 693.437,
+   "offside_players": []
+  },
+  {
+   "frame": 143,
+   "csv_row": 144,
+   "label_offset": 0,
+   "clip_time_s": 4.771,
+   "match_time_s": 694.771,
+   "offside_players": []
+  },
+  {
+   "frame": 226,
+   "csv_row": 227,
+   "label_offset": 0,
+   "clip_time_s": 7.541,
+   "match_time_s": 697.541,
+   "offside_players": []
+  },
+  {
+   "frame": 312,
+   "csv_row": 313,
+   "label_offset": 0,
+   "clip_time_s": 10.41,
+   "match_time_s": 700.41,
+   "offside_players": [
+    {
+     "team": "1",
+     "id": "7"
+    }
+   ]
+  },
+  {
+   "frame": 462,
+   "csv_row": 463,
+   "label_offset": 0,
+   "clip_time_s": 15.415,
+   "match_time_s": 705.415,
+   "offside_players": []
+  },
+  {
+   "frame": 610,
+   "csv_row": 611,
+   "label_offset": 0,
+   "clip_time_s": 20.354,
+   "match_time_s": 710.354,
+   "offside_players": [
+    {
+     "team": "1",
+     "id": "7"
+    }
+   ]
+  },
+  {
+   "frame": 696,
+   "csv_row": 697,
+   "label_offset": 0,
+   "clip_time_s": 23.223,
+   "match_time_s": 713.223,
+   "offside_players": [
+    {
+     "team": "1",
+     "id": "7"
+    }
+   ]
+  },
+  {
+   "frame": 772,
+   "csv_row": 773,
+   "label_offset": 0,
+   "clip_time_s": 25.759,
+   "match_time_s": 715.759,
+   "offside_players": []
+  },
+  {
+   "frame": 821,
+   "csv_row": 822,
+   "label_offset": 0,
+   "clip_time_s": 27.394,
+   "match_time_s": 717.394,
+   "offside_players": []
+  },
+  {
+   "frame": 896,
+   "csv_row": 897,
+   "label_offset": 0,
+   "clip_time_s": 29.897,
+   "match_time_s": 719.897,
+   "offside_players": []
+  }
+ ]
+}

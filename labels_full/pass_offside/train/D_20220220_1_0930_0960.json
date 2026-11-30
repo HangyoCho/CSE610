@@ -1,0 +1,11 @@
+{
+ "dataset": "TeamTrack soccer_top",
+ "split": "train",
+ "clip": "D_20220220_1_0930_0960",
+ "video": "teamtrack/soccer_top/train/videos/D_20220220_1_0930_0960.mp4",
+ "fps": 29.97,
+ "n_frames": 900,
+ "frame_convention": "frame = 0-based video frame; csv_row = TeamTrack csv 'frame' index used for the boxes",
+ "events": [],
+ "note": "확인 완료: 이 클립(0930~0960초)에는 패스·킥이 하나도 없음. 30초 내내 코너킥 준비 장면이고, 실제 코너킥은 다음 클립 0960_0990의 347프레임."
+}

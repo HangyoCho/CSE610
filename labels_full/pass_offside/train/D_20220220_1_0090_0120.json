@@ -1,0 +1,27 @@
+{
+ "dataset": "TeamTrack soccer_top",
+ "split": "train",
+ "clip": "D_20220220_1_0090_0120",
+ "video": "teamtrack/soccer_top/train/videos/D_20220220_1_0090_0120.mp4",
+ "fps": 29.97,
+ "n_frames": 900,
+ "frame_convention": "frame = 0-based video frame; csv_row = TeamTrack csv 'frame' index used for the boxes",
+ "events": [
+  {
+   "frame": 386,
+   "csv_row": 387,
+   "label_offset": 0,
+   "clip_time_s": 12.88,
+   "match_time_s": 102.88,
+   "offside_players": []
+  },
+  {
+   "frame": 435,
+   "csv_row": 436,
+   "label_offset": 0,
+   "clip_time_s": 14.515,
+   "match_time_s": 104.515,
+   "offside_players": []
+  }
+ ]
+}

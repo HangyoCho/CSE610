@@ -1,0 +1,99 @@
+{
+ "dataset": "TeamTrack soccer_top",
+ "split": "train",
+ "clip": "D_20220220_1_1140_1170",
+ "video": "teamtrack/soccer_top/train/videos/D_20220220_1_1140_1170.mp4",
+ "fps": 29.97,
+ "n_frames": 900,
+ "frame_convention": "frame = 0-based video frame; csv_row = TeamTrack csv 'frame' index used for the boxes",
+ "events": [
+  {
+   "frame": 35,
+   "csv_row": 36,
+   "label_offset": 0,
+   "clip_time_s": 1.168,
+   "match_time_s": 1141.168,
+   "offside_players": []
+  },
+  {
+   "frame": 108,
+   "csv_row": 109,
+   "label_offset": 0,
+   "clip_time_s": 3.604,
+   "match_time_s": 1143.604,
+   "offside_players": []
+  },
+  {
+   "frame": 183,
+   "csv_row": 184,
+   "label_offset": 0,
+   "clip_time_s": 6.106,
+   "match_time_s": 1146.106,
+   "offside_players": []
+  },
+  {
+   "frame": 209,
+   "csv_row": 210,
+   "label_offset": 0,
+   "clip_time_s": 6.974,
+   "match_time_s": 1146.974,
+   "offside_players": []
+  },
+  {
+   "frame": 249,
+   "csv_row": 250,
+   "label_offset": 0,
+   "clip_time_s": 8.308,
+   "match_time_s": 1148.308,
+   "offside_players": []
+  },
+  {
+   "frame": 317,
+   "csv_row": 318,
+   "label_offset": 0,
+   "clip_time_s": 10.577,
+   "match_time_s": 1150.577,
+   "offside_players": []
+  },
+  {
+   "frame": 467,
+   "csv_row": 468,
+   "label_offset": 0,
+   "clip_time_s": 15.582,
+   "match_time_s": 1155.582,
+   "offside_players": []
+  },
+  {
+   "frame": 483,
+   "csv_row": 484,
+   "label_offset": 0,
+   "clip_time_s": 16.116,
+   "match_time_s": 1156.116,
+   "offside_players": []
+  },
+  {
+   "frame": 551,
+   "csv_row": 552,
+   "label_offset": 0,
+   "clip_time_s": 18.385,
+   "match_time_s": 1158.385,
+   "offside_players": []
+  },
+  {
+   "frame": 663,
+   "csv_row": 664,
+   "label_offset": 0,
+   "clip_time_s": 22.122,
+   "match_time_s": 1162.122,
+   "offside_players": []
+  },
+  {
+   "frame": 741,
+   "csv_row": 742,
+   "label_offset": 0,
+   "clip_time_s": 24.725,
+   "match_time_s": 1164.725,
+   "offside_players": []
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "dataset": "TeamTrack soccer_top",
+ "split": "val",
+ "clip": "D_20220220_1_1440_1470",
+ "video": "teamtrack\\soccer_top\\val\\videos\\D_20220220_1_1440_1470.mp4",
+ "fps": 29.97,
+ "n_frames": 900,
+ "frame_convention": "frame = 0-based video frame; csv_row = TeamTrack csv 'frame' index used for the boxes",
+ "events": [
+  {
+   "frame": 16,
+   "csv_row": 17,
+   "label_offset": 0,
+   "clip_time_s": 0.534,
+   "match_time_s": 1440.534,
+   "offside_players": []
+  },
+  {
+   "frame": 63,
+   "csv_row": 64,
+   "label_offset": 0,
+   "clip_time_s": 2.102,
+   "match_time_s": 1442.102,
+   "offside_players": []
+  },
+  {
+   "frame": 67,
+   "csv_row": 68,
+   "label_offset": 0,
+   "clip_time_s": 2.236,
+   "match_time_s": 1442.236,
+   "offside_players": []
+  },
+  {
+   "frame": 117,
+   "csv_row": 118,
+   "label_offset": 0,
+   "clip_time_s": 3.904,
+   "match_time_s": 1443.904,
+   "offside_players": []
+  },
+  {
+   "frame": 184,
+   "csv_row": 185,
+   "label_offset": 0,
+   "clip_time_s": 6.139,
+   "match_time_s": 1446.139,
+   "offside_players": []
+  },
+  {
+   "frame": 218,
+   "csv_row": 219,
+   "label_offset": 0,
+   "clip_time_s": 7.274,
+   "match_time_s": 1447.274,
+   "offside_players": []
+  },
+  {
+   "frame": 372,
+   "csv_row": 373,
+   "label_offset": 0,
+   "clip_time_s": 12.412,
+   "match_time_s": 1452.412,
+   "offside_players": []
+  },
+  {
+   "frame": 553,
+   "csv_row": 554,
+   "label_offset": 0,
+   "clip_time_s": 18.452,
+   "match_time_s": 1458.452,
+   "offside_players": []
+  },
+  {
+   "frame": 601,
+   "csv_row": 602,
+   "label_offset": 0,
+   "clip_time_s": 20.053,
+   "match_time_s": 1460.053,
+   "offside_players": []
+  },
+  {
+   "frame": 668,
+   "csv_row": 669,
+   "label_offset": 0,
+   "clip_time_s": 22.289,
+   "match_time_s": 1462.289,
+   "offside_players": [
+    {
+     "team": "0",
+     "id": "10"
+    }
+   ]
+  },
+  {
+   "frame": 756,
+   "csv_row": 757,
+   "label_offset": 0,
+   "clip_time_s": 25.225,
+   "match_time_s": 1465.225,
+   "offside_players": [
+    {
+     "team": "0",
+     "id": "10"
+    }
+   ]
+  }
+ ]
+}

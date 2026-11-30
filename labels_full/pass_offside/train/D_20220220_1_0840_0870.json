@@ -1,0 +1,109 @@
+{
+ "dataset": "TeamTrack soccer_top",
+ "split": "train",
+ "clip": "D_20220220_1_0840_0870",
+ "video": "teamtrack/soccer_top/train/videos/D_20220220_1_0840_0870.mp4",
+ "fps": 29.97,
+ "n_frames": 900,
+ "frame_convention": "frame = 0-based video frame; csv_row = TeamTrack csv 'frame' index used for the boxes",
+ "events": [
+  {
+   "frame": 53,
+   "csv_row": 54,
+   "label_offset": 0,
+   "clip_time_s": 1.768,
+   "match_time_s": 841.768,
+   "offside_players": []
+  },
+  {
+   "frame": 110,
+   "csv_row": 111,
+   "label_offset": 0,
+   "clip_time_s": 3.67,
+   "match_time_s": 843.67,
+   "offside_players": []
+  },
+  {
+   "frame": 249,
+   "csv_row": 250,
+   "label_offset": 0,
+   "clip_time_s": 8.308,
+   "match_time_s": 848.308,
+   "offside_players": []
+  },
+  {
+   "frame": 324,
+   "csv_row": 325,
+   "label_offset": 0,
+   "clip_time_s": 10.811,
+   "match_time_s": 850.811,
+   "offside_players": []
+  },
+  {
+   "frame": 491,
+   "csv_row": 492,
+   "label_offset": 0,
+   "clip_time_s": 16.383,
+   "match_time_s": 856.383,
+   "offside_players": []
+  },
+  {
+   "frame": 537,
+   "csv_row": 538,
+   "label_offset": 0,
+   "clip_time_s": 17.918,
+   "match_time_s": 857.918,
+   "offside_players": []
+  },
+  {
+   "frame": 615,
+   "csv_row": 616,
+   "label_offset": 0,
+   "clip_time_s": 20.521,
+   "match_time_s": 860.521,
+   "offside_players": [
+    {
+     "team": "1",
+     "id": "2"
+    },
+    {
+     "team": "1",
+     "id": "4"
+    },
+    {
+     "team": "1",
+     "id": "7"
+    }
+   ]
+  },
+  {
+   "frame": 715,
+   "csv_row": 716,
+   "label_offset": 0,
+   "clip_time_s": 23.857,
+   "match_time_s": 863.857,
+   "offside_players": []
+  },
+  {
+   "frame": 797,
+   "csv_row": 798,
+   "label_offset": 0,
+   "clip_time_s": 26.593,
+   "match_time_s": 866.593,
+   "offside_players": [
+    {
+     "team": "1",
+     "id": "7"
+    }
+   ]
+  },
+  {
+   "frame": 892,
+   "csv_row": 893,
+   "label_offset": 0,
+   "clip_time_s": 29.763,
+   "match_time_s": 869.763,
+   "offside_players": []
+  }
+ ]
+}
