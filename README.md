@@ -14,7 +14,14 @@ This branch does the same job as `HangyoCho/gt-tracks`, but with **tracks built 
 
 **Evaluation set:** every number below is on the 9 val clips, which the detector never saw in training. The test clips stay sealed.
 
-**Demo video:** [`docs/auto-demo-1320.mp4`](docs/auto-demo-1320.mp4). It shows the full pipeline with no ground truth used anywhere; the green ticks (human labels) are drawn for comparison only.
+![demo](docs/demo.gif)
+
+*Full pipeline from video only, val clip 1320–1350, first 6 s:*
+- *Boxes, teams and the ball come from the 3-class YOLO11s + ByteTrack.*
+- *The kick probability comes from the TCN trained on learned tracks.*
+- *The offside line comes from the pitch homography.*
+- *Only the green ticks (human labels) use ground truth, for comparison.*
+- *Full 20 s video: [`docs/auto-demo-1320.mp4`](docs/auto-demo-1320.mp4).*
 
 ## Results (val)
 
