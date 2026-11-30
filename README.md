@@ -57,6 +57,12 @@ The TeamTrack paper reports a fine-tuned mAP50-95 of 0.235 on soccer_top. We att
 
 ![learned tracks failure (2-class)](docs/learned-tracks-failure.jpg)
 
+## Inside the kick detector
+
+Hidden states of the TCN trained on learned tracks (left) on all 8,100 val frames, reduced to 2-D with PCA and coloured by the distance to the nearest labelled kick. The first principal component alone separates kick frames from frames far from any kick (AUC 0.994). BiMamba (right, from the `HangyoCho/mamba` branch) spreads the same information over more directions.
+
+![latent space](docs/latent.png)
+
 ## Running
 
 Data setup and the ground-truth-track commands are the same as on the gt-tracks branch. One GPU is enough: detector training takes 30 epochs, and tracking takes about a minute per clip.
