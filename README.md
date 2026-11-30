@@ -58,7 +58,7 @@ Mamba's input-dependent step size Δ_t = softplus(dt_proj(x_t)) decides how much
 ![Mamba delta](docs/mamba-delta.png)
 
 - **It does not.** The channel-mean Δ moves by only ±4% at kicks, and the four blocks disagree (AUC 0.40, 0.53, 0.66, 0.17; see `results/learned_tracks/latent_stats.json`).
-- **The one consistent effect is small:** one backward block slightly *lowers* Δ near kicks, i.e. it holds its state there.
+- **The one consistent effect is small:** the second backward block slightly *lowers* Δ near kicks, i.e. it holds its state there. This repeats on ground-truth tracks with the cross-validation fold-4 models (AUC 0.106), so it is a real but weak pattern (about 4% in magnitude).
 
 ### Does Mamba have an edge here?
 
@@ -72,6 +72,12 @@ Not that we could measure:
 ```bash
 python -m offside.tcn --arch mamba --offset --r 2 --ball_jitter 6 --drop_ball 0.5 --fold 0 --name cv_mamba_off   # folds 0..4
 python -m offside.tcn --arch mamba --offset --r 2 --ball_jitter 6 --drop_ball 0.5 --seeds 0 1 2 --name ckpt_mamba
+```
+
+To reproduce the latent analysis on ground-truth tracks (the figures above used learned tracks from the yolo-bytetrack branch):
+
+```bash
+python -m offside.latent_viz figs_latent --gt --tcn runs/cv_tcn_off_fold4/model_seed0.pt --mamba runs/cv_mamba_off_fold4/model_seed0.pt
 ```
 
 One fold takes about a minute on a GPU and tens of minutes on a CPU. Results are in `results/runs/cv_mamba_off_fold*.json`.
