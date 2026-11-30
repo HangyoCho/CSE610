@@ -1,12 +1,12 @@
 """Module A: dense per-frame kick detection from tracks.
 
-Temporal heads: dilated TCN, 1-layer BiGRU, Transformer encoder.
+Temporal heads: dilated TCN, 1-layer BiGRU, Transformer encoder, bidirectional Mamba (pure PyTorch selective scan).
 Each frame gets a kick logit (targets: kick frame +-r, BCE with pos_weight) and, with --offset, a displacement to
 the nearest kick (T-DEED style, SmoothL1 on frames within +-4) used to refine each detected peak.
 Decoding = find_peaks on the probability with a threshold tuned on the validation clips.
 
   python -m offside.tcn --arch tcn --r 2 --seeds 0 1 2                 # train on train, select on val
-  python -m offside.tcn --arch tcn --r 2 --offset --fold 0             # 5-fold blocked CV over train+val (fold 0..4)
+  python -m offside.tcn --arch mamba --r 2 --offset --fold 0           # 5-fold blocked CV over train+val (fold 0..4)
   python -m offside.tcn ... --test                                      # final: also report the sealed test split
 """
 import argparse
@@ -92,6 +92,79 @@ class TransformerHead(nn.Module):
         return h.squeeze(-1) if self.nout == 1 else h
 
 
+def selective_scan(u, delta, A, B, C, D, chunk=4):
+    """Mamba S6 scan without custom kernels. u, delta (b,l,d); A (d,n); B, C (b,l,n); D (d,).
+    h_t = exp(delta_t A) h_{t-1} + delta_t B_t u_t ; y_t = C_t h_t + D u_t.
+    Short chunks with a log-space cumsum inside; per-step log-decay clamped at -20 (exp(-20) ~ 2e-9, i.e. a reset),
+    so exp(-cum) stays below exp(80) and float32 never overflows."""
+    b, l, d = u.shape
+    n = A.shape[1]
+    dA = (delta.unsqueeze(-1) * A).clamp(min=-20.0)   # (b,l,d,n), in [-20, 0]
+    dBu = (delta * u).unsqueeze(-1) * B.unsqueeze(2)  # (b,l,d,n)
+    h = u.new_zeros(b, d, n)
+    ys = []
+    for s in range(0, l, chunk):
+        a = dA[:, s:s + chunk]                        # (b,c,d,n)
+        cum = torch.cumsum(a, dim=1)                  # log of prod a_1..a_t within chunk, >= -20*chunk
+        # h_t = exp(cum_t) * (h0 + sum_{j<=t} exp(-cum_j) dBu_j)
+        w = torch.exp(-cum)
+        acc = torch.cumsum(w * dBu[:, s:s + chunk], dim=1)
+        hs = torch.exp(cum) * (h.unsqueeze(1) + acc)  # (b,c,d,n)
+        ys.append((hs * C[:, s:s + chunk].unsqueeze(2)).sum(-1))
+        h = hs[:, -1]
+    return torch.cat(ys, dim=1) + u * D
+
+
+class MambaBlock(nn.Module):
+    def __init__(self, d, d_state=16, expand=2, d_conv=4):
+        super().__init__()
+        di = expand * d
+        self.norm = nn.LayerNorm(d)
+        self.in_proj = nn.Linear(d, 2 * di)
+        self.conv = nn.Conv1d(di, di, d_conv, groups=di, padding=d_conv - 1)
+        self.dt_rank = math.ceil(d / 16)
+        self.x_proj = nn.Linear(di, self.dt_rank + 2 * d_state)
+        self.dt_proj = nn.Linear(self.dt_rank, di)
+        self.A_log = nn.Parameter(torch.log(torch.arange(1, d_state + 1).float()).repeat(di, 1))
+        self.D = nn.Parameter(torch.ones(di))
+        self.out_proj = nn.Linear(di, d)
+        self.d_state = d_state
+
+    def forward(self, x):
+        l = x.shape[1]
+        xz = self.in_proj(self.norm(x))
+        xi, z = xz.chunk(2, dim=-1)
+        xi = F.silu(self.conv(xi.transpose(1, 2))[..., :l].transpose(1, 2))
+        dbc = self.x_proj(xi)
+        dt, Bm, Cm = torch.split(dbc, [self.dt_rank, self.d_state, self.d_state], dim=-1)
+        delta = F.softplus(self.dt_proj(dt))
+        y = selective_scan(xi, delta, -torch.exp(self.A_log), Bm, Cm, self.D)
+        return x + self.out_proj(y * F.silu(z))
+
+
+class BiMamba(nn.Module):
+    """Forward and time-reversed Mamba stacks, concatenated (acausal, like the TCN and BiGRU)."""
+
+    def __init__(self, nin, d=64, layers=2, p=0.1, nout=1):
+        super().__init__()
+        self.nout = nout
+        self.inp = nn.Linear(nin, d)
+        self.fw = nn.ModuleList([MambaBlock(d) for _ in range(layers)])
+        self.bw = nn.ModuleList([MambaBlock(d) for _ in range(layers)])
+        self.drop = nn.Dropout(p)
+        self.head = nn.Linear(2 * d, nout)
+
+    def forward(self, x):
+        h = self.inp(x)
+        f, b = h, h.flip(1)
+        for blk in self.fw:
+            f = blk(f)
+        for blk in self.bw:
+            b = blk(b)
+        h = self.head(self.drop(torch.cat([f, b.flip(1)], -1)))
+        return h.squeeze(-1) if self.nout == 1 else h
+
+
 def build_model(arch, nin, ch=64, layers=6, nout=1):
     if arch == "tcn":
         return TCN(nin, ch, layers, nout=nout)
@@ -99,6 +172,8 @@ def build_model(arch, nin, ch=64, layers=6, nout=1):
         return BiGRU(nin, ch, nout=nout)
     if arch == "transformer":
         return TransformerHead(nin, ch, nout=nout)
+    if arch == "mamba":
+        return BiMamba(nin, ch, nout=nout)
     raise ValueError(arch)
 
 
@@ -233,7 +308,7 @@ def run(args, seed, clips, dev, roles):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arch", default="tcn", choices=("tcn", "gru", "transformer"))
+    ap.add_argument("--arch", default="tcn", choices=("tcn", "gru", "transformer", "mamba"))
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
     ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--eval_every", type=int, default=3)
