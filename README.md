@@ -16,6 +16,37 @@ Peaks are still decoded from the probability alone. v2 also adds the evaluation 
 
 *v2 from video only, val clip 1320–1350, first 6 s. It found all 5 kicks of the 20 s segment within ±2 frames of the labels. Full video: [`docs/v2-demo-1320.mp4`](docs/v2-demo-1320.mp4).*
 
+## Architecture
+
+The full write-up, with every setting, is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+**1. Detection.**
+- Each 4K frame is cut into 6 native-resolution 1280×1280 tiles.
+- YOLO11s (9.4 M parameters) detects team-0 players, team-1 players and the ball.
+- Tile overlaps are merged by NMS.
+
+**2. Tracking.**
+- ByteTrack links the players.
+- The ball is the most confident detection within 120 px of the previous one.
+- Each tracklet's team is the confidence-weighted vote of its detections.
+
+**3. Kick timing.**
+- Every frame gets 52 features: ball state, the 5 players nearest the ball, and a summary.
+- A dilated TCN reads them: 6 residual blocks, 64 channels, ±63-frame receptive field, 102,594 parameters.
+- It has two heads, kick probability and offset. The offset head is used for training only.
+- 5 seeds are averaged, and kick frames are the peaks at or above 0.575.
+
+**4. Offside.**
+- At each kick frame, player boxes are mapped to pitch metres with a homography from the painted lines.
+- The kicker is the player nearest the ball. The line is the second-last defender.
+- Teammates beyond it are flagged.
+
+**YOLO training data:**
+- **Source:** the ground-truth boxes that come with TeamTrack. Our kick and offside labels were not used.
+- **Frames:** every 20th frame of the 42 train clips gives 11,340 tiles; every 30th frame of the 9 val clips gives 1,620 tiles. The 9 test clips were not used.
+- **Training:** two stages. First player/ball from COCO weights (30 epochs), then team0/team1/ball from those weights (20 epochs). Hue augmentation is off so shirt colours stay intact.
+- **Result:** val mAP50 0.772 (team0 0.730, team1 0.762, ball 0.824). On learned tracks, team accuracy is 0.998.
+
 ## Why the offset head: cross-validated offside
 
 val has only 16 labelled offside players, too few to rank kick detectors. We therefore pooled the held-out folds of the 5-fold blocked cross-validation:
