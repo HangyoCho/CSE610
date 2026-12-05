@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>영상 입력 end-to-end: 픽셀에서 kick과 오프사이드 선수까지 한 네트워크로 · Principles of Deep Learning: 드론 영상 오프사이드 검출</title>
-<meta name="description" content="검출기·추적기·흰 선 호모그래피·규칙 없이, 1280×720 영상 프레임을 넣으면 네트워크 하나가 kick 프레임과 오프사이드 선수를 내도록 학습했다(ResNet18 + 프레임 안 Transformer + stride 4 heatmap + 시간축 conv). 화면 좌표로만 생각하는 첫 판은 val 오프사이드 F1 ③ 0.41 / ④ 0.41이었다. 경기장 좌표로 생각하게 하자 올랐다. 흰 선 호모그래피를 카메라 보정값으로 주면 ③ 0.60 / ④ 0.61이다. 네트워크가 선 지도를 직접 그리고 가중 최소제곱으로 직선을 맞춰 만든 자기 호모그래피는 시간축 중앙값을 거치면 선수 위치 오차 평균 4.8 cm로 흰 선 CV 수준이고, 오프사이드도 같은 0.60 / 0.61이다. 선수 찾기(recall 1.00)와 팀 구분(99.5%)은 v2만큼 되고, 공은 확신 기반 추적으로 20 px 안 95.0%다. 그래도 v2(0.909 / 0.882)보다 크게 낮다. train 0.87 대 val 0.60의 과적합과, 공이 발밑에 붙을 때의 kick 시점 오차가 남은 원인이다. DFL 좌표로 만든 합성 드론 프레임을 1:1로 섞은 학습은 ③ 0.53 / ④ 0.26으로 도움이 되지 않았다. 추가 실험에서 합성만으로 학습한 모델은 진짜 영상을 보지 않고도 ③ 0.44였다. 합성 사전학습 후 미세조정은 ③을 0.645로 올리고 train–val 차이를 줄였지만, kick이 약해져 ④는 0.42로 떨어졌다. temporal shift는 효과가 없었다.">
+<meta name="description" content="검출기·추적기·흰 선 호모그래피·규칙 없이, 1280×720 영상 프레임을 넣으면 네트워크 하나가 kick 프레임과 오프사이드 선수를 내도록 학습했다(ResNet18 + 프레임 안 Transformer + stride 4 heatmap + 시간축 conv). 화면 좌표로만 생각하는 첫 판은 val 오프사이드 F1 ③ 0.41 / ④ 0.41이었다. 경기장 좌표로 생각하게 하자 올랐다. 흰 선 호모그래피를 카메라 보정값으로 주면 ③ 0.60 / ④ 0.61이다. 네트워크가 선 지도를 직접 그리고 가중 최소제곱으로 직선을 맞춰 만든 자기 호모그래피는 시간축 중앙값을 거치면 선수 위치 오차 평균 4.8 cm로 흰 선 CV 수준이고, 오프사이드도 같은 0.60 / 0.61이다. 선수 찾기(recall 1.00)와 팀 구분(99.6%)은 v2만큼 되고, 공은 확신 기반 추적으로 20 px 안 95.0%다. 그래도 v2(0.909 / 0.882)보다 크게 낮다. train 0.87 대 val 0.60의 과적합과, 공이 발밑에 붙을 때의 kick 시점 오차가 남은 원인이다. DFL 좌표로 만든 합성 드론 프레임을 1:1로 섞은 학습은 ③ 0.53 / ④ 0.26으로 도움이 되지 않았다. 추가 실험에서 합성만으로 학습한 모델은 진짜 영상을 보지 않고도 ③ 0.44였다. 합성 사전학습 후 미세조정은 ③을 0.645로 올리고 train–val 차이를 줄였지만, kick이 약해져 ④는 0.42로 떨어졌다. temporal shift는 효과가 없었다.">
 <style>
 /* Research workspace — shared stylesheet.
    Tokens first. Light is the default; dark follows the system or the toggle. Old class names are kept and restyled. */
@@ -1844,7 +1844,7 @@ details.proj-group > summary:focus-visible { outline: 2px solid var(--accent, cu
     "DFL",
     "오프사이드"
   ],
-  "summary": "검출기·추적기·흰 선 호모그래피·규칙 없이, 1280×720 영상 프레임을 넣으면 네트워크 하나가 kick 프레임과 오프사이드 선수를 내도록 학습했다(ResNet18 + 프레임 안 Transformer + stride 4 heatmap + 시간축 conv). 화면 좌표로만 생각하는 첫 판은 val 오프사이드 F1 ③ 0.41 / ④ 0.41이었다. 경기장 좌표로 생각하게 하자 올랐다. 흰 선 호모그래피를 카메라 보정값으로 주면 ③ 0.60 / ④ 0.61이다. 네트워크가 선 지도를 직접 그리고 가중 최소제곱으로 직선을 맞춰 만든 자기 호모그래피는 시간축 중앙값을 거치면 선수 위치 오차 평균 4.8 cm로 흰 선 CV 수준이고, 오프사이드도 같은 0.60 / 0.61이다. 선수 찾기(recall 1.00)와 팀 구분(99.5%)은 v2만큼 되고, 공은 확신 기반 추적으로 20 px 안 95.0%다. 그래도 v2(0.909 / 0.882)보다 크게 낮다. train 0.87 대 val 0.60의 과적합과, 공이 발밑에 붙을 때의 kick 시점 오차가 남은 원인이다. DFL 좌표로 만든 합성 드론 프레임을 1:1로 섞은 학습은 ③ 0.53 / ④ 0.26으로 도움이 되지 않았다. 추가 실험에서 합성만으로 학습한 모델은 진짜 영상을 보지 않고도 ③ 0.44였다. 합성 사전학습 후 미세조정은 ③을 0.645로 올리고 train–val 차이를 줄였지만, kick이 약해져 ④는 0.42로 떨어졌다. temporal shift는 효과가 없었다.",
+  "summary": "검출기·추적기·흰 선 호모그래피·규칙 없이, 1280×720 영상 프레임을 넣으면 네트워크 하나가 kick 프레임과 오프사이드 선수를 내도록 학습했다(ResNet18 + 프레임 안 Transformer + stride 4 heatmap + 시간축 conv). 화면 좌표로만 생각하는 첫 판은 val 오프사이드 F1 ③ 0.41 / ④ 0.41이었다. 경기장 좌표로 생각하게 하자 올랐다. 흰 선 호모그래피를 카메라 보정값으로 주면 ③ 0.60 / ④ 0.61이다. 네트워크가 선 지도를 직접 그리고 가중 최소제곱으로 직선을 맞춰 만든 자기 호모그래피는 시간축 중앙값을 거치면 선수 위치 오차 평균 4.8 cm로 흰 선 CV 수준이고, 오프사이드도 같은 0.60 / 0.61이다. 선수 찾기(recall 1.00)와 팀 구분(99.6%)은 v2만큼 되고, 공은 확신 기반 추적으로 20 px 안 95.0%다. 그래도 v2(0.909 / 0.882)보다 크게 낮다. train 0.87 대 val 0.60의 과적합과, 공이 발밑에 붙을 때의 kick 시점 오차가 남은 원인이다. DFL 좌표로 만든 합성 드론 프레임을 1:1로 섞은 학습은 ③ 0.53 / ④ 0.26으로 도움이 되지 않았다. 추가 실험에서 합성만으로 학습한 모델은 진짜 영상을 보지 않고도 ③ 0.44였다. 합성 사전학습 후 미세조정은 ③을 0.645로 올리고 train–val 차이를 줄였지만, kick이 약해져 ④는 0.42로 떨어졌다. temporal shift는 효과가 없었다.",
   "links": [
     "pdl-e2e",
     "pdl-external-training",
@@ -1868,7 +1868,7 @@ details.proj-group > summary:focus-visible { outline: 2px solid var(--accent, cu
 <header class="page-head">
   <div class="meta"><time datetime="2026-12-02T16:05">2026-12-02 16:05</time><span class="sep" aria-hidden="true">·</span>보고서 · 실험 기록<span class="sep" aria-hidden="true">·</span><span class="pdot pc6" aria-hidden="true"></span>Principles of Deep Learning: 드론 영상 오프사이드 검출<span class="sep" aria-hidden="true">·</span><span class="status st-open">진행 중</span></div>
   <h1>영상 입력 end-to-end: 픽셀에서 kick과 오프사이드 선수까지 한 네트워크로</h1>
-  <p class="lead summary" aria-label="요약">검출기·추적기·흰 선 호모그래피·규칙 없이, 1280×720 영상 프레임을 넣으면 네트워크 하나가 kick 프레임과 오프사이드 선수를 내도록 학습했다(ResNet18 + 프레임 안 Transformer + stride 4 heatmap + 시간축 conv). 화면 좌표로만 생각하는 첫 판은 val 오프사이드 F1 ③ 0.41 / ④ 0.41이었다. 경기장 좌표로 생각하게 하자 올랐다. 흰 선 호모그래피를 카메라 보정값으로 주면 ③ 0.60 / ④ 0.61이다. 네트워크가 선 지도를 직접 그리고 가중 최소제곱으로 직선을 맞춰 만든 자기 호모그래피는 시간축 중앙값을 거치면 선수 위치 오차 평균 4.8 cm로 흰 선 CV 수준이고, 오프사이드도 같은 0.60 / 0.61이다. 선수 찾기(recall 1.00)와 팀 구분(99.5%)은 v2만큼 되고, 공은 확신 기반 추적으로 20 px 안 95.0%다. 그래도 v2(0.909 / 0.882)보다 크게 낮다. train 0.87 대 val 0.60의 과적합과, 공이 발밑에 붙을 때의 kick 시점 오차가 남은 원인이다. DFL 좌표로 만든 합성 드론 프레임을 1:1로 섞은 학습은 ③ 0.53 / ④ 0.26으로 도움이 되지 않았다. 추가 실험에서 합성만으로 학습한 모델은 진짜 영상을 보지 않고도 ③ 0.44였다. 합성 사전학습 후 미세조정은 ③을 0.645로 올리고 train–val 차이를 줄였지만, kick이 약해져 ④는 0.42로 떨어졌다. temporal shift는 효과가 없었다.</p>
+  <p class="lead summary" aria-label="요약">검출기·추적기·흰 선 호모그래피·규칙 없이, 1280×720 영상 프레임을 넣으면 네트워크 하나가 kick 프레임과 오프사이드 선수를 내도록 학습했다(ResNet18 + 프레임 안 Transformer + stride 4 heatmap + 시간축 conv). 화면 좌표로만 생각하는 첫 판은 val 오프사이드 F1 ③ 0.41 / ④ 0.41이었다. 경기장 좌표로 생각하게 하자 올랐다. 흰 선 호모그래피를 카메라 보정값으로 주면 ③ 0.60 / ④ 0.61이다. 네트워크가 선 지도를 직접 그리고 가중 최소제곱으로 직선을 맞춰 만든 자기 호모그래피는 시간축 중앙값을 거치면 선수 위치 오차 평균 4.8 cm로 흰 선 CV 수준이고, 오프사이드도 같은 0.60 / 0.61이다. 선수 찾기(recall 1.00)와 팀 구분(99.6%)은 v2만큼 되고, 공은 확신 기반 추적으로 20 px 안 95.0%다. 그래도 v2(0.909 / 0.882)보다 크게 낮다. train 0.87 대 val 0.60의 과적합과, 공이 발밑에 붙을 때의 kick 시점 오차가 남은 원인이다. DFL 좌표로 만든 합성 드론 프레임을 1:1로 섞은 학습은 ③ 0.53 / ④ 0.26으로 도움이 되지 않았다. 추가 실험에서 합성만으로 학습한 모델은 진짜 영상을 보지 않고도 ③ 0.44였다. 합성 사전학습 후 미세조정은 ③을 0.645로 올리고 train–val 차이를 줄였지만, kick이 약해져 ④는 0.42로 떨어졌다. temporal shift는 효과가 없었다.</p>
   <div class="tags">딥러닝원론end-to-end영상 입력호모그래피합성 데이터temporal shiftDFL오프사이드</div>
 </header>
 <!-- /AUTO:report-head -->
@@ -2114,7 +2114,7 @@ details.proj-group > summary:focus-visible { outline: 2px solid var(--accent, cu
 <thead><tr><th scope="col">항목</th><th scope="col" class="num">픽셀 e2e</th><th scope="col" class="num">v2 (YOLO + ByteTrack)</th></tr></thead>
 <tbody>
 <tr><th scope="row">선수 recall / precision (kick 프레임, 30 px)</th><td class="num">1.000 / 0.990</td><td class="num">0.972 / 0.980</td></tr>
-<tr><th scope="row">팀 정확도</th><td class="num">0.995</td><td class="num">0.998</td></tr>
+<tr><th scope="row">팀 정확도 (kick 프레임 / 30프레임마다)</th><td class="num">0.996 / 0.994</td><td class="num">0.998</td></tr>
 <tr><th scope="row">공 20 px 안, 프레임별 최댓점</th><td class="num">0.918</td><td class="num">–</td></tr>
 <tr><th scope="row">공 20 px 안, 확신 0.3 미만 보간 + Viterbi 경로</th><td class="num">0.950</td><td class="num">0.885</td></tr>
 <tr><th scope="row">공 100 px 넘게 튀는 프레임</th><td class="num">0.047 → 0.000</td><td class="num">–</td></tr>
@@ -2135,7 +2135,7 @@ details.proj-group > summary:focus-visible { outline: 2px solid var(--accent, cu
 <div class="result measured">
   <span class="badge measured">확인됨</span>
   <ul>
-    <li><strong>인식</strong>: 영상만 넣는 한 네트워크가 선수(recall 1.00), 팀(99.5%), 공을 v2 앞단만큼 찾는다. 공은 확신 기반 추적을 하면 20 px 안 95.0%로 v2(88.5%)보다 높다.</li>
+    <li><strong>인식</strong>: 영상만 넣는 한 네트워크가 선수(recall 1.00), 팀(99.6%), 공을 v2 앞단만큼 찾는다. 공은 확신 기반 추적을 하면 20 px 안 95.0%로 v2(88.5%)보다 높다.</li>
     <li><strong>좌표계</strong>: 경기장 좌표로 생각하게 하자 오프사이드가 ③ 0.41 → 0.60, ④ 0.41 → 0.61로 올랐다.</li>
     <li><strong>자기 호모그래피</strong>: 선 지도 방식은 시간축 중앙값을 거치면 선수 위치 오차가 평균 4.8 cm로, 흰 선 CV와 같은 수준이다. 이걸로 바꿔 끼워도 오프사이드는 같은 0.60 / 0.61이다. 흰 선 CV 없이 학습된 모듈만으로 이 성능이 나온다.</li>
     <li><strong>v2와의 차이</strong>: kick F1@0은 0.20으로 v2(0.37)의 절반 수준이다. 오프사이드는 0.60 / 0.61로 v2(0.909 / 0.882)보다 크게 낮다.</li>

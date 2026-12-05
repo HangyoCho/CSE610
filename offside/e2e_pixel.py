@@ -805,7 +805,8 @@ def train(args):
                                                                       assets=synth[1])])
         dl = torch.utils.data.DataLoader(ds, batch_size=args.bs, shuffle=synth is not None,
                                          num_workers=args.workers, pin_memory=True, drop_last=True,
-                                         prefetch_factor=2, worker_init_fn=worker_init)
+                                         prefetch_factor=2 if args.workers > 0 else None,
+                                         worker_init_fn=worker_init if args.workers > 0 else None)
         t0 = time.time()
         agg = np.zeros(6)
         nb = 0
